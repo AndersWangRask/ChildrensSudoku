@@ -9,6 +9,8 @@ FamerloGames/
 ├── apps/                       # Deployable applications
 │   ├── sudoku-web/             # Web app (React + Vite + Tailwind CSS + PWA)
 │   ├── sudoku-mobile/          # Mobile app (React Native + Expo)
+│   ├── lullinthepond-web/      # Web app (vanilla JS + canvas + Vite + PWA)
+│   ├── lullinthepond-mobile/   # iOS app (Expo; ships the web game in a WebView)
 │   ├── <game>-web/             # Pattern: one web app per game
 │   └── <game>-mobile/          # Pattern: one mobile app per game
 │
@@ -47,6 +49,7 @@ Each game has up to two deployable apps: a web version and a mobile version. Bot
 
 - **Web apps** use React + Vite + Tailwind CSS, built as static sites with PWA support.
 - **Mobile apps** use React Native + Expo. iOS builds are made locally on the Mac Mini build host, not with EAS: `fdevman ios-release <repo> <app-subdir>` (from famerlo-devman, run on the home LAN) builds, signs and uploads to TestFlight. See famerlo-devman `docs/020 - Mac Mini Build Host.md`. Android (Play Store) comes later; its build path is not decided yet. `eas.json` is left over from the original EAS setup and is not used.
+- **Exception: Lull in the Pond.** The whole game is one canvas, so React adds nothing, and rewriting the drawing for React Native would mean maintaining it twice. Its web app is vanilla JS, and its mobile app is a thin Expo shell that ships the built web game inside the app. See `apps/lullinthepond-mobile/README.md`.
 - App names follow the pattern `<game>-web` and `<game>-mobile`.
 - Each app has its own `package.json` and can have a `docs/` subdirectory for app-specific documentation if needed.
 

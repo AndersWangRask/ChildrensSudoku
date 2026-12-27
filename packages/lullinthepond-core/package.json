@@ -1,0 +1,10 @@
+{
+  "name": "@famerlo/lullinthepond-core",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

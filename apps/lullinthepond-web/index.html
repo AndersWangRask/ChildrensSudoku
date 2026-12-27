@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lull in the Pond</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- web-only -->
+<meta name="description" content="A calm, free game for children. You are a small yellow drop in a pond: drift, absorb what is smaller, stay clear of what is larger. No third-party ads, no accounts, just play.">
+<link rel="canonical" href="https://famerlo.com/lull-in-the-pond/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lull in the Pond">
+<meta property="og:description" content="Drift, absorb what is smaller than you, stay clear of what is larger. A calm, free game.">
+<meta property="og:image" content="https://famerlo.com/lull-in-the-pond/og-image.png">
+<meta property="og:url" content="https://famerlo.com/lull-in-the-pond/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a3440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lull">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- /web-only -->
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" role="img" aria-label="The pond"></canvas>
+
+  <div id="hud" hidden>
+    <div id="goal"><h2 id="gt"></h2><p id="gs"></p><div id="bar"><i id="bi"></i></div></div>
+    <div class="tools" id="tr">
+      <button id="snd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/></svg><span id="sndt">Sound on</span></button>
+      <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button>
+    </div>
+    <div class="tools" id="bl"><button data-s="0.4" title="Key 1">Slow</button><button data-s="1" title="Key 2">Normal</button><button data-s="2" title="Key 3">Fast</button><button id="rew" title="Key Z">Rewind</button></div>
+    <div id="say" role="status"></div>
+  </div>
+
+  <section id="menu" class="panel" aria-label="Start">
+    <div><h1>Lull in the Pond</h1><p class="lead">Drift, absorb what is smaller than you, stay clear of what is larger.</p></div>
+    <div>
+      <div class="lab">Difficulty</div>
+      <div class="seg" id="seg" role="group" aria-label="Difficulty"></div>
+      <p id="dd"></p>
+    </div>
+    <div>
+      <div class="lab"><span class="by-mouse">Click</span><span class="by-touch">Tap</span> where you want to…</div>
+      <div class="seg two" role="group" aria-label="Steering">
+        <button id="st0">Swim towards</button><button id="st1">Push away from</button>
+      </div>
+    </div>
+    <div class="row"><button class="go" id="play">Play a new pond</button><button id="drift">Endless drift</button></div>
+    <p class="keys by-mouse"><b>Click</b> one puff, <b>hold</b> to keep puffing. <b>Right button</b> or <b>Space</b> slows time. <b>Wheel</b> zooms. <b>Z</b> rewinds, <b>R</b> restarts, <b>Esc</b> pauses.</p>
+    <p class="keys by-touch"><b>Tap</b> one puff, <b>hold</b> to keep puffing. <b>Two fingers</b> slow time, <b>pinch</b> zooms.</p>
+    <button class="link" id="howto">How to play / About us</button>
+  </section>
+
+  <section id="card" class="panel" hidden aria-live="polite"><h2 id="ct"></h2><p class="lead" id="cs"></p><div id="cd" hidden><div class="lab">Difficulty for the next pond</div><div class="seg" id="cseg" role="group" aria-label="Difficulty for the next pond"></div><p id="cdd"></p></div><div class="row" id="cb"></div></section>
+
+  <section id="about" class="panel" role="dialog" aria-modal="true" aria-labelledby="abt" hidden>
+    <h2 id="abt">How to play</h2>
+    <div class="prose" tabindex="0" role="region" aria-label="How to play and about Famerlo">
+      <p>You are the <b class="c-you">yellow drop</b>. Every puff pushes you along, but costs a little bit of you. Then you drift.</p>
+      <ul>
+        <li><b class="c-food">Pale green</b> ones are smaller than you. Touch them to absorb them and grow.</li>
+        <li><b class="c-big">Red and orange</b> ones are larger. Stay clear, and come back when you have grown.</li>
+        <li>The dots ahead of you show where you will drift.</li>
+        <li>Grey stones are free to bounce off. Frogs take one bite if you touch them. Lily pads are harmless.</li>
+        <li>The goal of each pond is at the top of the screen. A star or an arrow at the edge points to what you need.</li>
+      </ul>
+      <p>There is no clock. On Drowsy and Gentle the pond waits for you. From Steady on, the others eat too. If you get swallowed, <b>Rewind</b> takes you back a few seconds, except on Fierce. <b>Endless drift</b> has nothing to win or lose.</p>
+      <p class="by-mouse"><b>Click</b> for one puff, <b>hold</b> to keep puffing. <b>Right button</b> or <b>Space</b> slows time, the <b>wheel</b> zooms, <b>Z</b> rewinds, <b>R</b> restarts, <b>N</b> makes a new pond, <b>M</b> mutes, <b>Esc</b> pauses.</p>
+      <p class="by-touch"><b>Tap</b> for one puff, <b>hold</b> to keep puffing. <b>Two fingers</b> on the pond slow time, and <b>pinching</b> zooms.</p>
+
+      <h3>About Famerlo</h3>
+      <p>Lull in the Pond is brought to you by Famerlo.</p>
+      <p>Famerlo is an AI-powered family assistant that helps busy parents manage their children's activities, schedules, and daily logistics — all through natural conversation.</p>
+      <p>It integrates with Google Calendar, Apple Calendar, and Microsoft Outlook, and can even translate school messages and activity notes for families new to a country.</p>
+      <p>Famerlo is GDPR-compliant, with family data hosted in Scandinavia and double-encrypted.</p>
+      <p>Visit <a data-out href="https://famerlo.com" target="_blank" rel="noopener noreferrer">famerlo.com</a> to learn more.</p>
+      <p>This game collects no data. <a data-out href="https://famerlo.com/lull-in-the-pond/privacy.html" target="_blank" rel="noopener noreferrer">Privacy policy</a> · <a data-out href="https://famerlo.com/lull-in-the-pond/support.html" target="_blank" rel="noopener noreferrer">Support</a></p>
+    </div>
+    <div class="row"><button class="go" id="aboutx">Close</button></div>
+  </section>
+</main>
+
+<footer id="famerlo">
+  <a data-out href="https://famerlo.com" target="_blank" rel="noopener noreferrer">
+    <b><svg viewBox="4 9 16 6" aria-hidden="true"><circle cx="7" cy="12" r="2" fill="#E8893C"/><circle cx="12" cy="12" r="2" fill="#E8893C" opacity=".7"/><circle cx="17" cy="12" r="2" fill="#E8893C" opacity=".4"/></svg>Famerlo - Family life, organized!</b>
+    <span>AI-powered family assistant for busy parents</span>
+    <u>Learn more</u>
+  </a>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

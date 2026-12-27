@@ -19,6 +19,9 @@ See [Game Design Philosophy](docs/game-design-philosophy.md) for the full design
 ### Free Fruit Sudoku for Kids
 A fruit-emoji Sudoku game with three difficulty levels (4x4, 6x6, 9x9 grids). Available on web and mobile.
 
+### Lull in the Pond
+A calm game about a small yellow drop in a pond: drift, absorb what is smaller, stay clear of what is larger. Five difficulty levels and an endless mode. Web and iPhone/iPad.
+
 ### Arrow Puzzle
 A logic puzzle where you tap arrow tiles to slide them off the board. Clear the entire board to win. Currently in early development.
 
@@ -29,9 +32,12 @@ FamerloGames/
 ├── apps/
 │   ├── sudoku-web/          # Sudoku web app (React + Vite)
 │   ├── sudoku-mobile/       # Sudoku mobile app (React Native + Expo)
+│   ├── lullinthepond-web/   # Lull in the Pond web app (canvas + Vite)
+│   ├── lullinthepond-mobile/ # Lull in the Pond iOS app (Expo)
 │   └── arrowpuzzle-web/     # Arrow Puzzle web app (React + Vite)
 ├── packages/
 │   ├── sudoku-core/         # Sudoku game logic
+│   ├── lullinthepond-core/  # Lull in the Pond simulation
 │   └── arrowpuzzle-core/    # Arrow Puzzle game logic
 ├── docs/                    # Shared documentation
 ├── scripts/                 # Asset generation scripts
@@ -61,6 +67,15 @@ npm run dev:sudoku-mobile
 ```
 
 Use Expo Go app to scan QR code.
+
+### Lull in the Pond
+
+```bash
+npm run dev:lull      # http://localhost:5193/lull-in-the-pond/
+npm run test:lull     # all tests
+```
+
+See [the web app](apps/lullinthepond-web/README.md) and [the iOS app](apps/lullinthepond-mobile/README.md).
 
 ### Arrow Puzzle (Web)
 

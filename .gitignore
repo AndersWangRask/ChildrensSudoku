@@ -25,3 +25,10 @@ dist-ssr
 
 # Test screenshots
 screenshot-*.png
+
+# Generated native projects (expo prebuild) and test output
+apps/*/ios
+apps/*/android
+.expo
+test-results
+playwright-report

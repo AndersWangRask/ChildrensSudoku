@@ -10,6 +10,11 @@
     "dev:sudoku-mobile": "npm run start --workspace=apps/sudoku-mobile",
     "build:sudoku": "npm run build --workspace=apps/sudoku-web",
     "dev:arrowpuzzle": "npm run dev --workspace=apps/arrowpuzzle-web",
-    "build:arrowpuzzle": "npm run build --workspace=apps/arrowpuzzle-web"
+    "build:arrowpuzzle": "npm run build --workspace=apps/arrowpuzzle-web",
+    "dev:lull": "npm run dev --workspace=apps/lullinthepond-web",
+    "build:lull": "npm run build --workspace=apps/lullinthepond-web",
+    "dev:lull-mobile": "npm run start --workspace=apps/lullinthepond-mobile",
+    "sync:lull": "npm run sync-game --workspace=apps/lullinthepond-mobile",
+    "test:lull": "npm test --workspace=packages/lullinthepond-core && npm test --workspace=apps/lullinthepond-mobile && npm run test:e2e --workspace=apps/lullinthepond-web"
   }
 }

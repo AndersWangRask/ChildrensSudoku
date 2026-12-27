@@ -1,7 +1,7 @@
 # Famerlo Games
 
 ## Project Overview
-A monorepo of children's games published under the Famerlo brand. Currently contains Free Fruit Sudoku for Kids (web + mobile) and Arrow Puzzle (web).
+A monorepo of children's games published under the Famerlo brand. Currently contains Free Fruit Sudoku for Kids (web + mobile), Lull in the Pond (web + iOS) and Arrow Puzzle (web).
 
 ## Current Status
 - Branch: `main` (the `react-native-expo` branch was merged and retired 2026-11-21)
@@ -9,6 +9,8 @@ A monorepo of children's games published under the Famerlo brand. Currently cont
   run on a Mac Mini build host. Version 1.0.0 (1) is on TestFlight (2026-11-21).
   The build and signing recipe is in famerlo-devman `docs/020 - Mac Mini Build Host.md`.
 - Sudoku web app is production-ready (PWA, SEO, accessibility)
+- Lull in the Pond (added 2026-12-27) runs on web and iOS from one code base. Not deployed
+  or submitted yet; the remaining steps are in `apps/lullinthepond-mobile/APP_STORE_METADATA.md`
 - Arrow Puzzle web app is in early development
 
 ## Architecture
@@ -19,9 +21,12 @@ ChildrensSudoku/
 ├── apps/
 │   ├── sudoku-web/          # Sudoku React web app (Vite + Tailwind CSS + PWA)
 │   ├── sudoku-mobile/       # Sudoku React Native app (Expo) — primary product
+│   ├── lullinthepond-web/   # Lull in the Pond web app (vanilla JS + canvas, Vite + PWA)
+│   ├── lullinthepond-mobile/# Lull in the Pond iOS app (Expo + WebView around the web game)
 │   └── arrowpuzzle-web/     # Arrow Puzzle React web app (Vite)
 ├── packages/
 │   ├── sudoku-core/         # Sudoku game logic (vanilla JS)
+│   ├── lullinthepond-core/  # Lull in the Pond simulation (vanilla JS)
 │   └── arrowpuzzle-core/    # Arrow Puzzle game logic (vanilla JS)
 ├── docs/                    # Shared documentation
 ├── scripts/                 # Asset generation scripts (Python)
@@ -44,6 +49,15 @@ npm run build:sudoku         # Build Sudoku web app (static output in apps/sudok
 npm run dev:sudoku-mobile    # Start Sudoku Expo dev server
 ```
 
+### Lull in the Pond
+```bash
+npm run dev:lull             # Web dev server (port 5193, path /lull-in-the-pond/)
+npm run build:lull           # Static site in apps/lullinthepond-web/dist/
+npm run sync:lull            # Rebuild the page the iOS app ships. Run after EVERY change to the web game or core
+npm run dev:lull-mobile      # Expo dev server
+npm run test:lull            # All tests: core, app, browsers (needs `npx playwright install webkit chromium` once)
+```
+
 ### Arrow Puzzle
 ```bash
 npm run dev:arrowpuzzle      # Start Arrow Puzzle dev server (port 5192)
@@ -61,6 +75,12 @@ python3 scripts/generate-icons.py        # Mobile app icons + splash
 python3 scripts/generate-web-assets.py   # PWA icons + og-image
 ```
 
+### Generate Assets (Lull in the Pond)
+```bash
+python3 scripts/generate-lull-assets.py      # All icons, splash, og-image
+node scripts/capture-lull-screenshots.mjs    # App Store screenshots
+```
+
 ## Shared Documentation
 
 See `docs/README.md` for a full index. Key documents:
@@ -73,6 +93,13 @@ See `docs/README.md` for a full index. Key documents:
 - Each game's core package is pure vanilla JS — no platform dependencies
 - Web builds are fully static — can be hosted anywhere
 - Do not commit `screenshot-*.png` files (in .gitignore)
+
+### Lull-specific
+- One game, two shells: `apps/lullinthepond-web/src` is the game. The iOS app ships it as
+  `game.generated.js`, which is committed. Never edit that file; run `npm run sync:lull`
+- What differs between web and app belongs in `src/platform.js` (page side) and `bridge.js` (app side)
+- No network requests, no external fonts. The app's page has a CSP that blocks them
+- `Lull in the Pond.html` is the original single-file prototype, kept for reference; it is not built
 
 ### Sudoku-specific
 - Sudoku mobile is the primary product; web is secondary

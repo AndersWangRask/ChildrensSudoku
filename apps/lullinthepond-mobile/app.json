@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Lull in the Pond",
+    "slug": "lull-in-the-pond",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "platforms": ["ios"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.famerlo.lullinthepond",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      ["expo-status-bar", { "hidden": true }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0a3440",
+          "imageWidth": 200
+        }
+      ]
+    ]
+  }
+}
