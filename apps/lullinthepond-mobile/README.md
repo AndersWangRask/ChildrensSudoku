@@ -17,6 +17,7 @@ apps/lullinthepond-web  --npm run sync:lull-->  game.generated.js (committed)  -
 | `bridge.js` | Checks every message from the page. Links may only go to famerlo.com |
 | `ParentalGate.js` | A question for a grown-up before any link opens (Kids rule 1.3) |
 | `scripts/sync-game.mjs` | Builds the web game into one page |
+| `uitest/` | Tests that operate the real app in a simulator (Mac only) |
 | `store/screenshots/` | App Store screenshots |
 
 **After any change to the web game or the core: `npm run sync:lull`.** The release script builds straight from git and doesn't do this. A test fails if you forget.
@@ -36,6 +37,16 @@ The first release needs the app to exist in App Store Connect: see `APP_STORE_ME
 ## In the simulator
 
 Follow famerlo-devman `docs/020` §5. To start in a fixed scene, build with `EXPO_PUBLIC_SCREENSHOT_SCENE=play` (or `night`, `frogs`, `giants`, `drift`, `about`). The release script never does.
+
+Build one app at a time: two builds in the same clone fail with "database is locked".
+
+With the simulator build in place, run the UI tests on the Mac. They play, rewind, turn the device, leave and reopen the app, and go through the parental gate both ways up. Screenshots land in `uitest/build/<simulator>/shots/`.
+
+```bash
+./uitest/run.sh "iPhone 17e" "iPad Pro 13-inch (M5)"
+```
+
+The Mac Mini has a speaker, so the ponds can be heard while the tests run.
 
 ## Check on a real iPhone
 

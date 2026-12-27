@@ -81,7 +81,7 @@ function pause(){if(mode==='pause'){mode='play';show();return}if(mode!=='play')r
 let aboutFrom=null;
 function about(){aboutFrom=document.activeElement;$('about').hidden=false;$('about').querySelector('.prose').scrollTop=0;$('menu').inert=$('card').inert=true;$('aboutx').focus({preventScroll:true,focusVisible:false})}
 function closeAbout(){$('about').hidden=true;$('menu').inert=$('card').inert=false;aboutFrom?.focus?.({preventScroll:true,focusVisible:false})}
-const clock=()=>{const s=Math.round(w.t);return s<60?s+' seconds':`${s/60|0} min ${s%60} s`};
+const clock=()=>{const s=Math.round(w.t);return s<60?s+(s===1?' second':' seconds'):`${s/60|0} min ${s%60} s`};
 const shift=d=>()=>{st.d=w.d+d;save();newPond()};
 function finish(){mode='end';release();
   buzz(w.state==='won'?'success':'warning',0);if(w.state==='won'){st.wins[w.d]++;st.d=w.d;save();card(pickOne(['Lovely.','The pond is yours.','Nicely drifted.']),`${clock()}, ${w.puffs} puffs, ${w.eaten} absorbed.`,[['Next pond',newPond],['Play this one again',again],['Start screen',menu]])}

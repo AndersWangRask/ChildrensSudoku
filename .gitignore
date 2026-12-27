@@ -28,6 +28,7 @@ screenshot-*.png
 
 # Generated native projects (expo prebuild) and test output
 apps/*/ios
+apps/*/uitest/build
 apps/*/android
 .expo
 test-results

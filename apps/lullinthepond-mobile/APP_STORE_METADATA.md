@@ -3,7 +3,7 @@
 ## What is left before submitting
 
 1. **Deploy the website**, so that the privacy and support addresses below work.
-2. **Commit and push**: the release script builds from GitHub.
+2. **Merge the branch `lull-in-the-pond` into `main`** and push: the release script builds from GitHub, from `main` unless `--branch` says otherwise.
 3. **Create the app in App Store Connect**: register the bundle ID `com.famerlo.lullinthepond`, then Apps → + → New App. This also shows whether the name is free.
 4. `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`
 5. Go through "Check on a real iPhone" in `README.md` with the TestFlight build.

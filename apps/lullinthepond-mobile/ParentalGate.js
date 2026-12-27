@@ -2,7 +2,9 @@
 //
 // Based on apps/sudoku-mobile/ParentalGate.js. Differences: the colours, and this
 // app can be turned on its side, so the Modal must allow that (iOS Modals are
-// portrait-only by default) and the card scrolls when the keyboard leaves little room.
+// portrait-only by default). A phone on its side has about 200 points left above the
+// keypad, so there the answer and the buttons share one row. The number pad has no
+// return key: if the buttons were covered, there would be no way on.
 //
 // Apple's App Store rules for the Kids Category (guideline 1.3) require
 // every link out of the app to sit behind a "parental gate": a check an
@@ -37,6 +39,7 @@ import {
   Linking,
   KeyboardAvoidingView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
@@ -56,6 +59,7 @@ export function ParentalGate({ visible, onPass, onCancel }) {
   const [question, setQuestion] = useState(newQuestion);
   const [input, setInput] = useState('');
   const [wrong, setWrong] = useState(false);
+  const low = useWindowDimensions().height < 500;
 
   // A fresh question every time the gate opens, so a child who watched
   // a parent answer once can't reuse the answer.
@@ -91,15 +95,18 @@ export function ParentalGate({ visible, onPass, onCancel }) {
       >
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={styles.center}
+          contentContainerStyle={[styles.center, low && styles.centerLow]}
           keyboardShouldPersistTaps="handled"
         >
-        <View style={styles.card} accessibilityViewIsModal>
-          <Text style={styles.title}>Ask a grown-up 👋</Text>
-          <Text style={styles.body}>This link opens a website. To continue, a grown-up must answer:</Text>
-          <Text style={styles.question}>What is {question.text}?</Text>
+        <View style={[styles.card, low && styles.cardLow]} accessibilityViewIsModal>
+          <Text style={[styles.title, low && styles.titleLow]}>Ask a grown-up 👋</Text>
+          <Text style={[styles.body, low && styles.bodyLow]}>This link opens a website. To continue, a grown-up must answer:</Text>
+          <Text style={[styles.question, low && styles.questionLow]}>
+            {low && wrong ? 'Not quite. ' : ''}What is {question.text}?
+          </Text>
+          <View style={low && styles.row}>
           <TextInput
-            style={styles.input}
+            style={[styles.input, low && styles.inputLow]}
             value={input}
             onChangeText={(t) => setInput(t.replace(/[^0-9]/g, ''))}
             keyboardType="number-pad"
@@ -108,18 +115,20 @@ export function ParentalGate({ visible, onPass, onCancel }) {
             onSubmitEditing={submit}
             accessibilityLabel="Answer"
           />
-          {wrong && <Text style={styles.wrong}>Not quite. Here is a new question.</Text>}
-          <View style={styles.buttons}>
-            <TouchableOpacity style={[styles.button, styles.cancel]} onPress={onCancel}>
+          {wrong && !low && <Text style={styles.wrong}>Not quite. Here is a new question.</Text>}
+          <View style={[styles.buttons, low && styles.buttonsLow]}>
+            <TouchableOpacity accessibilityRole="button" style={[styles.button, styles.cancel]} onPress={onCancel}>
               <Text style={styles.cancelText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[styles.button, styles.ok, !input && styles.disabled]}
               onPress={submit}
               disabled={!input}
             >
               <Text style={styles.okText}>Continue</Text>
             </TouchableOpacity>
+          </View>
           </View>
         </View>
         </ScrollView>
@@ -186,4 +195,13 @@ const styles = StyleSheet.create({
   ok: { backgroundColor: '#0c6379' },
   okText: { fontSize: 16, color: 'white', fontWeight: 'bold' },
   disabled: { opacity: 0.5 },
+  // A phone on its side
+  centerLow: { padding: 8 },
+  cardLow: { maxWidth: 560, padding: 12 },
+  titleLow: { fontSize: 18, marginBottom: 2 },
+  bodyLow: { fontSize: 14, marginBottom: 4 },
+  questionLow: { fontSize: 18, marginBottom: 6 },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  inputLow: { flex: 1, paddingVertical: 6, marginBottom: 0 },
+  buttonsLow: { flex: 2, marginTop: 0 },
 });
