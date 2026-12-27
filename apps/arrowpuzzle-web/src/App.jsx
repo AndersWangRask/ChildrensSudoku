@@ -506,8 +506,10 @@ export default function ArrowPuzzle() {
 
       {/* Famerlo footer */}
       <footer style={{
-        width: "100%", marginTop: "auto", paddingTop: 16,
-        borderTop: "1px solid rgba(255,255,255,0.1)",
+        width: "100%", marginTop: "auto",
+        backgroundColor: "#FFFBF5",
+        borderTop: "1px solid rgba(0,0,0,0.08)",
+        padding: "16px 0",
       }}>
         <a
           href="https://famerlo.com"
@@ -515,8 +517,8 @@ export default function ArrowPuzzle() {
           rel="noopener noreferrer"
           style={{
             display: "block", textAlign: "center",
-            fontSize: 13, color: "rgba(255,255,255,0.5)",
-            textDecoration: "none", padding: "12px 0",
+            fontSize: 13, color: "#666",
+            textDecoration: "none",
           }}
         >
           <span style={{ fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -528,7 +530,7 @@ export default function ArrowPuzzle() {
             Famerlo - Family life, organized!
           </span><br />
           AI-powered family assistant for busy parents<br />
-          <span style={{ textDecoration: "underline" }}>Click here to learn more</span>
+          <span style={{ textDecoration: "underline", color: "#888" }}>Click here to learn more</span>
         </a>
       </footer>
 
