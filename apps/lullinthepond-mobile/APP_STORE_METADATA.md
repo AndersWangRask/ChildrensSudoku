@@ -2,12 +2,13 @@
 
 ## What is left before submitting
 
+Version 1.0.0 (2) was uploaded to TestFlight on 2026-12-27.
+
 1. **Deploy the website**, so that the privacy and support addresses below work.
-2. **Merge the branch `lull-in-the-pond` into `main`** and push: the release script builds from GitHub, from `main` unless `--branch` says otherwise.
-3. **Create the app in App Store Connect**: register the bundle ID `com.famerlo.lullinthepond`, then Apps → + → New App. This also shows whether the name is free.
-4. `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`
-5. Go through "Check on a real iPhone" in `README.md` with the TestFlight build.
-6. Fill in the text below, add the screenshots, and submit.
+2. Go through "Check on a real iPhone" in `README.md` with the TestFlight build.
+3. Fill in the text below, add the screenshots, and submit.
+
+For a new build: push to `main`, then `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`.
 
 ## Name
 Lull in the Pond
