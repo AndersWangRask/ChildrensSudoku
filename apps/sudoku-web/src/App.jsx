@@ -137,7 +137,7 @@ const HowToPlay = ({ onClose }) => (
         </ul>
 
         <h3 className="text-lg font-bold text-green-700 mt-6 mb-1">About Famerlo</h3>
-        <p className="text-gray-700 mt-2">Free Fruit Sudoku for Kids is brought to you by Famerlo.</p>
+        <p className="text-gray-700 mt-2">Fruit Sudoku for Kids is brought to you by Famerlo.</p>
         <p className="text-gray-700 mt-2">Famerlo is an AI-powered family assistant that helps busy parents manage their children's activities, schedules, and daily logistics — all through natural conversation.</p>
         <p className="text-gray-700 mt-2">It integrates with Google Calendar, Apple Calendar, and Microsoft Outlook, and can even translate school messages and activity notes for families new to a country.</p>
         <p className="text-gray-700 mt-2">Famerlo is GDPR-compliant, with family data hosted in Scandinavia and double-encrypted.</p>
@@ -293,7 +293,7 @@ const EmojiSudoku = () => {
   return (
     <div className="flex flex-col items-center min-h-screen bg-yellow-100">
       <div className="flex flex-col items-center p-4 w-full max-w-lg flex-1">
-      <h2 className="text-2xl mb-4 font-bold text-green-600">Free Fruit Sudoku for Kids 🍎</h2>
+      <h2 className="text-2xl mb-4 font-bold text-green-600">Fruit Sudoku for Kids 🍎</h2>
       <div role="grid" aria-label="Sudoku puzzle board"
            className={`grid grid-cols-${gridSize} gap-0 mb-4 p-2 bg-white rounded-lg shadow-md w-full`}
            style={{

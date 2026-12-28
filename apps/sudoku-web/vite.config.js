@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'og-image.png'],
       manifest: {
-        name: 'Free Fruit Sudoku for Kids',
+        name: 'Fruit Sudoku for Kids',
         short_name: 'Fruit Sudoku',
         description: 'A free fruit-themed Sudoku puzzle game for kids',
         theme_color: '#fef9c3',

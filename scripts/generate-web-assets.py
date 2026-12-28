@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
-FAVICON_SVG = os.path.join(ROOT_DIR, "apps", "web", "public", "favicon.svg")
-PUBLIC_DIR = os.path.join(ROOT_DIR, "apps", "web", "public")
+FAVICON_SVG = os.path.join(ROOT_DIR, "apps", "sudoku-web", "public", "favicon.svg")
+PUBLIC_DIR = os.path.join(ROOT_DIR, "apps", "sudoku-web", "public")
 
 os.makedirs(PUBLIC_DIR, exist_ok=True)
 
@@ -41,7 +41,7 @@ def create_og_image(icon_path, output_path, w=1200, h=630):
         title_font = ImageFont.load_default()
         sub_font = ImageFont.load_default()
 
-    draw.text((title_x, 160), "Free Fruit", fill=(22, 163, 74), font=title_font)
+    draw.text((title_x, 160), "Fruit", fill=(22, 163, 74), font=title_font)
     draw.text((title_x, 230), "Sudoku", fill=(22, 163, 74), font=title_font)
     draw.text((title_x, 300), "for Kids", fill=(22, 163, 74), font=title_font)
     draw.text((title_x, 380), "Fun puzzle game with fruit emojis!", fill=(55, 65, 81), font=sub_font)
@@ -64,4 +64,4 @@ svg_to_png(FAVICON_SVG, os.path.join(PUBLIC_DIR, "apple-touch-icon.png"), 180, 1
 icon_temp = os.path.join(PUBLIC_DIR, "pwa-512x512.png")
 create_og_image(icon_temp, os.path.join(PUBLIC_DIR, "og-image.png"))
 
-print("\nDone! All web assets generated in apps/web/public/")
+print("\nDone! All web assets generated in apps/sudoku-web/public/")

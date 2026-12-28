@@ -16,7 +16,7 @@ See [Game Design Philosophy](docs/game-design-philosophy.md) for the full design
 
 ## Games
 
-### Free Fruit Sudoku for Kids
+### Fruit Sudoku for Kids
 A fruit-emoji Sudoku game with three difficulty levels (4x4, 6x6, 9x9 grids). Available on web and mobile.
 
 ### Lull in the Pond

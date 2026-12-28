@@ -1,7 +1,7 @@
 # Famerlo Games
 
 ## Project Overview
-A monorepo of children's games published under the Famerlo brand. Currently contains Free Fruit Sudoku for Kids (web + mobile), Lull in the Pond (web + iOS) and Arrow Puzzle (web).
+A monorepo of children's games published under the Famerlo brand. Currently contains Fruit Sudoku for Kids (web + mobile), Lull in the Pond (web + iOS) and Arrow Puzzle (web).
 
 ## Current Status
 - Branch: `main` (the `react-native-expo` branch was merged and retired 2026-11-21)
