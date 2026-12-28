@@ -36,7 +36,7 @@ The first release needs the app to exist in App Store Connect: see `APP_STORE_ME
 
 ## In the simulator
 
-Follow famerlo-devman `docs/020` §5. To start in a fixed scene, build with `EXPO_PUBLIC_SCREENSHOT_SCENE=play` (or `night`, `frogs`, `giants`, `drift`, `about`). The release script never does.
+Follow famerlo-devman `docs/020` §5. To start in a fixed scene, build with `EXPO_PUBLIC_SCREENSHOT_SCENE=play` (or `goal`, `night`, `frogs`, `giants`, `drift`, `about`). The release script never does.
 
 Build one app at a time: two builds in the same clone fail with "database is locked".
 

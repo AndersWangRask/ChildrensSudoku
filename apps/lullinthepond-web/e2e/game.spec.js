@@ -2,6 +2,19 @@ import { test, expect } from '@playwright/test'
 import { calmPond, finger, inside, puffs, state, watchErrors } from './helpers.js'
 
 let errors, press
+/* End the pond that is being played, now */
+const finish = async (page, s) => {
+  await page.evaluate(s => { if (s === 'dead') lull.w.p.r = 0; lull.w.state = s; for (let i = 0; i < 60 && lull.mode === 'play'; i++) lull.advance(1 / 30) }, s)
+  expect(await page.evaluate(() => lull.mode)).toBe('end')
+}
+const pondWith = (page, goal) => page.evaluate(goal => {
+  for (let i = 1; ; i++) { const w = lull.makePond(1, i); if (w.goal === goal) { lull.begin(w); return w.lan } }
+}, goal)
+const tapPond = async (page, hasTouch) => {
+  const { W, H } = await state(page), n = await puffs(page)
+  if (hasTouch) await page.touchscreen.tap(W * .75, H * .55); else await page.mouse.click(W * .75, H * .55)
+  await expect.poll(() => puffs(page)).toBeGreaterThan(n)
+}
 test.beforeEach(async ({ page, hasTouch }) => {
   errors = watchErrors(page)
   press = sel => hasTouch ? page.locator(sel).tap() : page.locator(sel).click()
@@ -18,21 +31,32 @@ test('start screen: Play in view, nothing cut off, right wording', async ({ page
   expect(overflow, 'button text that does not fit').toEqual([])
 })
 
-test('the Famerlo footer is always there, static, and never over the pond', async ({ page }) => {
-  const check = async () => {
+test('the Famerlo footer is there on every screen but play, static, and never over a panel', async ({ page }) => {
+  const check = async panel => {
     await expect(page.locator('#famerlo')).toContainText('Famerlo - Family life, organized!')
-    const [f, c, v] = [await page.locator('#famerlo').boundingBox(), await page.locator('#c').boundingBox(), page.viewportSize()]
-    expect(f.y).toBeGreaterThanOrEqual(c.y + c.height - 1)
-    expect(f.y + f.height).toBeLessThanOrEqual(v.height + 1)
+    await expect(page.locator('#famerlo')).toBeVisible()
+    await expect.poll(async () => {
+      const [f, p] = [await page.locator('#famerlo').boundingBox(), await page.locator(panel).boundingBox()]
+      return f.y - p.y - p.height
+    }, panel).toBeGreaterThanOrEqual(0)
+    const f = await page.locator('#famerlo').boundingBox()
+    expect(f.y + f.height).toBeCloseTo(page.viewportSize().height, 0)
     expect(await page.locator('#famerlo').evaluate(e => e.getAnimations({ subtree: true }).length)).toBe(0)
   }
-  await check(); await press('#play'); await check()
+  await check('#menu'); await press('#howto'); await check('#about'); await press('#aboutx')
+  await press('#play'); await expect(page.locator('#famerlo')).toBeHidden()
+  const { W, H } = await state(page); expect({ width: W, height: H }, 'the pond fills the window').toEqual(page.viewportSize())
+  await press('#pause'); await check('#card')
+  expect(await state(page), 'the pond does not jump when the footer appears').toMatchObject({ W, H })
+  await press('#cb >> text=Carry on'); await expect(page.locator('#famerlo')).toBeHidden()
+  await finish(page, 'dead'); await check('#card')
   await expect(page.locator('#famerlo a')).toHaveAttribute('href', 'https://famerlo.com')
   await expect(page.locator('#famerlo a')).toHaveAttribute('rel', /noopener/)
 })
 
-test('controls fit, do not overlap, and are large enough for a finger', async ({ page }) => {
+test('controls fit, do not overlap, and are large enough for a finger', async ({ page, hasTouch }) => {
   await press('#play')
+  await tapPond(page, hasTouch)
   for (const s of ['#goal', '#tr', '#bl', '#say']) await inside(page, s)
   const boxes = await page.evaluate(() => ['goal', 'tr', 'bl'].map(i => document.getElementById(i).getBoundingClientRect().toJSON()))
   for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
@@ -117,17 +141,72 @@ test('mouse and keyboard still work as before', async ({ page, hasTouch }) => {
   await page.keyboard.press('Escape'); expect((await state(page)).mode).toBe('play')
 })
 
-test('pause, How to play with About Famerlo, and back', async ({ page }) => {
-  await press('#play'); await press('#pause')
-  await expect(page.locator('#card')).toContainText('Paused'); await inside(page, '#card')
-  await press('#cb >> text=How to play')
+test('How to play, with About Famerlo and the four goals, from the start screen', async ({ page }) => {
+  await press('#howto')
+  await expect(page.locator('#about .goals svg')).toHaveCount(4)
   await inside(page, '#about'); await inside(page, '#aboutx')
   await expect(page.locator('#about')).toContainText('AI-powered family assistant that helps busy parents')
   await page.locator('#about a[href="https://famerlo.com"]').scrollIntoViewIfNeeded()
   await inside(page, '#about a[href="https://famerlo.com"]', '#about .prose')
   await press('#aboutx'); await expect(page.locator('#about')).toBeHidden()
-  await press('#cb >> text=Carry on'); expect((await state(page)).mode).toBe('play')
-  await press('#pause'); await press('#cb >> text=Start screen'); await expect(page.locator('#menu')).toBeVisible()
+  await expect(page.locator('#menu')).toBeVisible()
+})
+
+test('pause: everything within reach without scrolling, carry on, change steering, leave', async ({ page }) => {
+  await press('#play'); await press('#pause')
+  await expect(page.locator('#card')).toContainText('Paused'); await inside(page, '#card')
+  for (const s of ['#cb >> text=Carry on', '#cb >> text=Restart', '#new', '#card [data-steer="1"]', '#home']) await inside(page, s, '#card')
+  await expect(page.locator('#card')).not.toContainText('How to play')
+  await press('#card [data-steer="1"]')
+  await press('#cb >> text=Carry on'); expect(await state(page)).toMatchObject({ mode: 'play', st: { steer: 1 } })
+  await press('#pause'); await press('#home'); await expect(page.locator('#menu')).toBeVisible()
+  await expect(page.locator('#st1')).toHaveAttribute('aria-pressed', 'true')
+})
+
+for (const [how, first] of [['pause', 'Carry on'], ['dead', 'Rewind'], ['starved', 'New pond'], ['won', 'Next pond']]) {
+  test(`difficulty can be chosen here: ${how}`, async ({ page }) => {
+    await press('#play')
+    const before = await page.evaluate(() => [lull.w.d, lull.w.seed])
+    const stop = () => how === 'pause' ? press('#pause') : finish(page, how)
+    await stop(); await inside(page, '#card')
+    await expect(page.locator('#card .go')).toHaveText(first); await expect(page.locator('#card .go')).toHaveCount(1)
+    for (const s of ['#e0', '#e4', '#new', '#home']) await inside(page, s, '#card')
+    await page.waitForTimeout(500)
+    await press('#e0'); await expect(page.locator('#e0')).toHaveAttribute('aria-pressed', 'true')
+    await press('#cb >> text=/again|Restart/')
+    expect(await page.evaluate(() => [lull.w.d, lull.w.seed]), 'the same pond keeps its level').toEqual(before)
+    await stop(); await page.waitForTimeout(500)
+    await expect(page.locator('#e0'), 'the choice is kept').toHaveAttribute('aria-pressed', 'true')
+    await press('#new')
+    expect(await page.evaluate(() => [lull.mode, lull.w.d])).toEqual(['play', 0])
+  })
+}
+
+for (const [goal, words] of [['grow', 'Be the largest'], ['size', 'Fill the ring'], ['elder', 'Absorb the sleeper'], ['lanterns', 'Catch 3 stars']]) {
+  test(`goal in picture and words: ${goal}`, async ({ page, hasTouch }) => {
+    await pondWith(page, goal)
+    await expect(page.locator('#intro h2')).toHaveText(words); await expect(page.locator('#intro svg')).toBeVisible()
+    await inside(page, '#intro'); await expect(page.locator('#goal')).toBeHidden()
+    const [i, t, H] = [await page.locator('#intro').boundingBox(), await page.locator('#tr').boundingBox(), page.viewportSize().height]
+    expect(i.y >= t.y + t.height || i.x + i.width <= t.x, 'clear of the buttons').toBe(true)
+    expect(i.y + i.height, 'does not hide you').toBeLessThan(H / 2 - 20)
+    await tapPond(page, hasTouch)
+    await expect(page.locator('#intro')).toBeHidden(); await expect(page.locator('#goal')).toBeVisible()
+    await expect(page.locator('#gt')).toHaveText(words); await expect(page.locator('#gi svg')).toBeVisible()
+    await press('#rew'); await expect(page.locator('#intro'), 'not again after a rewind').toBeHidden()
+    await press('#pause'); await expect(page.locator('#cs')).toContainText(words); await expect(page.locator('#ci svg')).toBeVisible()
+  })
+}
+
+test('caught stars fill up, and the sleeper says when you are large enough', async ({ page, hasTouch }) => {
+  await pondWith(page, 'lanterns'); await tapPond(page, hasTouch)
+  await expect(page.locator('#bar')).toBeHidden(); await expect(page.locator('#stars')).toHaveAttribute('aria-label', '0 of 3 stars caught')
+  await page.evaluate(() => { lull.w.got = 2 })
+  await expect(page.locator('#stars')).toHaveAttribute('aria-label', '2 of 3 stars caught')
+  await expect(page.locator('#stars path[fill="#ffd23f"]')).toHaveCount(2)
+  await pondWith(page, 'elder')
+  await page.evaluate(() => { const w = lull.w, e = w.m.find(q => q.elder); w.m = [e]; e.x = 400; e.y = 0; w.p.x = w.p.y = 0; w.p.r = e.r + 5 })
+  await expect(page.locator('#gt')).toHaveText('Now absorb the sleeper')
 })
 
 test('swallowed: the card ignores a stray tap, then Rewind brings you back', async ({ page }) => {
@@ -139,6 +218,11 @@ test('swallowed: the card ignores a stray tap, then Rewind brings you back', asy
   await expect(page.locator('#card')).toContainText('Swallowed'); await inside(page, '#card')
   await page.waitForTimeout(500); await press('#cb >> text=Rewind')
   expect(await page.evaluate(() => [lull.mode, lull.w.state, lull.w.p.r > 10])).toEqual(['play', 'play', true])
+  // The footer appears under the finger too: a stray tap must not open the link
+  expect(await page.evaluate(() => {
+    lull.w.p.r = 0; lull.w.state = 'dead'; for (let i = 0; i < 60 && lull.mode === 'play'; i++) lull.advance(1 / 30)
+    return [lull.mode, document.querySelector('#famerlo a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))]
+  })).toEqual(['end', false])
 })
 
 test('Fierce: Rewind stays available however often it is used', async ({ page }) => {
@@ -154,7 +238,7 @@ test('winning counts, is remembered, and leads to the next pond', async ({ page 
   await calmPond(page)
   await page.evaluate(() => { lull.w.m[0].r = 10 })
   // An iPad has 5.7 million pixels, and test browsers draw them without a GPU: allow time.
-  await expect(page.locator('#cd')).toBeVisible({ timeout: 20_000 }); await inside(page, '#card')
+  await expect(page.locator('#card')).toBeVisible({ timeout: 20_000 }); await expect(page.locator('#new')).toHaveText('Next pond'); await inside(page, '#card')
   await expect(page.locator('#cdd')).toContainText('1 cleared so far')
   await page.reload(); await expect(page.locator('#dd')).toContainText('1 cleared so far')
 })
@@ -182,7 +266,7 @@ test('a whole pond, played to the end through the real page', async ({ page }) =
     return [lull.mode, lull.w.state]
   })
   expect(end).toEqual(['end', 'won'])
-  await expect(page.locator('#cb')).toContainText('Next pond')
+  await expect(page.locator('#new')).toHaveText('Next pond')
 })
 
 test('Endless drift starts and has no goal', async ({ page }) => {

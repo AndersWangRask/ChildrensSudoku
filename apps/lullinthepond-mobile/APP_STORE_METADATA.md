@@ -5,7 +5,7 @@
 Version 1.0.0 (2) was uploaded to TestFlight on 2026-12-27.
 
 1. **Deploy the website**, so that the privacy and support addresses below work.
-2. Go through "Check on a real iPhone" in `README.md` with the TestFlight build.
+2. Upload the version with the goal pictures (2026-12-28), and go through "Check on a real iPhone" in `README.md` with the TestFlight build.
 3. Fill in the text below, add the screenshots, and submit.
 
 For a new build: push to `main`, then `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`.
@@ -32,7 +32,7 @@ Every pond is new: slow currents, shoals, stepping stones, sleeping giants, nigh
 HOW TO PLAY
 Tap where you want to go. Each puff costs a little of you, so drift as much as you can. Hold to keep puffing. Two fingers slow time, and pinching zooms.
 
-Lull in the Pond is made by Famerlo, the family assistant for busy parents. A line at the bottom of the screen says so. That is the only advertising in the game.
+Lull in the Pond is made by Famerlo, the family assistant for busy parents. A line at the bottom of the start, pause and end screens says so. That is the only advertising in the game, and it is away while you play.
 
 ## Keywords (100 characters at most)
 calm,relax,drift,grow,absorb,bubble,water,frog,ambient,kids,family,offline,physics,puzzle,cozy

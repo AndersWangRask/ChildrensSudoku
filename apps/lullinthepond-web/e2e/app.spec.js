@@ -38,15 +38,15 @@ test('progress comes from the app and goes back to it, not to localStorage', asy
   expect(await page.evaluate(() => localStorage.length)).toBe(0)
 })
 
-test('links go through the app (parental gate), pause the game, and never navigate', async ({ page }) => {
+test('links go through the app (parental gate), and never navigate', async ({ page }) => {
   const app = await open(page)
-  await page.locator('#play').tap()
   await page.locator('#famerlo a').tap()
   expect((await app.sent('open')).map(m => m.url)).toEqual(['https://famerlo.com/'])
+  await page.locator('#play').tap(); await page.locator('#pause').tap(); await page.locator('#famerlo a').tap()
   expect((await state(page)).mode).toBe('pause')
-  await page.locator('#cb >> text=How to play').tap()
+  await page.locator('#home').tap(); await page.locator('#howto').tap()
   for (const l of await page.locator('#about a').all()) { await l.scrollIntoViewIfNeeded(); await l.tap() }
-  expect(await app.sent('open')).toHaveLength(4)
+  expect(await app.sent('open')).toHaveLength(5)
   expect(page.url()).toBe('http://localhost:4193/app')
   expect(page.context().pages()).toHaveLength(1)
 })
@@ -57,13 +57,13 @@ test('haptics on winning, and the app can pause the game', async ({ page }) => {
   await page.evaluate(() => lull.pause()); expect((await state(page)).mode).toBe('pause')
   await page.locator('#cb >> text=Carry on').tap()
   await page.evaluate(() => { lull.w.m[0].r = 10 })
-  await expect(page.locator('#cd')).toBeVisible()
+  await expect(page.locator('#new')).toHaveText('Next pond')
   expect((await app.sent('haptic')).map(m => m.kind)).toContain('success')
   expect((await app.sent('save')).at(-1).state.wins).toEqual([0, 1, 0, 0, 0])
 })
 
 test('screenshot scenes', async ({ page }) => {
-  for (const s of ['play', 'night', 'frogs', 'giants', 'drift']) {
+  for (const s of ['goal', 'play', 'night', 'frogs', 'giants', 'drift']) {
     await open(page, '', s)
     expect(await page.evaluate(() => [lull.mode, lull.w.state]), s).toEqual(['play', 'play'])
   }

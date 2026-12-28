@@ -17,7 +17,7 @@ const DEVICES = [
   { name: 'iphone-6.9', width: 440, height: 956, scale: 3, top: 62, bottom: 34 }, // 1320 x 2868
   { name: 'ipad-13', width: 1032, height: 1376, scale: 2, top: 24, bottom: 20 } // 2064 x 2752
 ]
-const SCENES = ['play', 'night', 'frogs', 'giants', 'menu']
+const SCENES = ['goal', 'play', 'night', 'frogs', 'giants', 'menu']
 
 const browser = await webkit.launch()
 for (const d of DEVICES) {

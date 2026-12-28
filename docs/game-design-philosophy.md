@@ -48,6 +48,7 @@ Every puzzle presented to the player must have at least one valid solution path 
 ## Advertising Guidelines
 
 - The Famerlo advertisement appears as a **static, non-animating footer banner** at the bottom of the game screen.
+- **Action games** (now Lull in the Pond) hide the footer while the player is playing, and show it on the start, pause and end screens. There, a tap meant for the game could hit the link, and the play area needs the room.
 - A more detailed **About Famerlo** section is included in the How to Play or About overlay.
 - Advertising must never interrupt gameplay, overlay the game board, or require interaction to dismiss.
 - No third-party advertisements of any kind.

@@ -2,18 +2,20 @@
 // The rules live in @famerlo/lullinthepond-core. What differs between the
 // website and the iOS app lives in platform.js.
 import { TAU, R0, LEVELS, KINDS, lvl, makePond, makeDrift, step, puff, flow, eats, biggest, progress, bot } from '@famerlo/lullinthepond-core'
+import { CROWN, picture, title, hint, stars } from './goals.js'
 import { load, save as store, clean, ready, haptic, wireLinks } from './platform.js'
 
 const F=[0,0]; // scratch vector for flow()
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PAL=[['#2aa7b5','#0c6379','#d9c7a0','#a8906a','#8fae72','#55804f'],['#3c7fce','#1c3f86','#d3c6a6','#99907f','#7fa078','#476f58'],['#8a63b4','#44306f','#cdb0a8','#8f7484','#85829a','#55567a'],['#2f9e85','#0f5b52','#d6cb9c','#988c68','#9cb06a','#5f7f45'],['#173a5e','#081a30','#55606c','#3d4858','#1d3540','#10242e']];
 const st=load(),save=()=>store(st);
-let w,mode='menu',speed=1,slow=false,userZoom=1,cam={x:0,y:0,z:1},snaps=[],snapT=0,losses=0,started=false,fx=[],down=false,puffT=0,sayT=0,open=0,endT=0,now=0,colNow=null;
+let w,mode='menu',speed=1,slow=false,userZoom=1,cam={x:0,y:0,z:1},snaps=[],snapT=0,intro=false,started=false,fx=[],down=false,puffT=0,sayT=0,open=0,endT=0,now=0,colNow=null;
 const mouse={x:0,y:0,seen:false},stage=$('stage');let W=0,H=0,D=1,hudBoxes=[];
-/* The pond fills the stage, which is the window minus the Famerlo footer. */
+/* The pond fills the window. The Famerlo footer lies over it, and is only there when you are not playing. */
 function size(){D=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*D;cv.height=H*D;boxes()}
 /* Where the controls are, so that the arrows at the edge can stay clear of them. */
 function boxes(){hudBoxes=['goal','tr','bl'].map(i=>$(i).getBoundingClientRect()).filter(b=>b.width)}
+new ResizeObserver(()=>document.documentElement.style.setProperty('--foot',$('famerlo').offsetHeight+'px')).observe($('famerlo'));
 new ResizeObserver(()=>{size();if(w)draw(0)}).observe(stage);size(); // resizing clears the canvas: redraw at once, so turning the phone does not flash
 /* Mouse or finger: decides the wording, and follows whatever was used last. */
 let touch=matchMedia('(pointer:coarse)').matches;const Tap=()=>touch?'Tap':'Click';
@@ -55,53 +57,59 @@ let lastBuzz=0;function buzz(kind,gap=.12){if(now-lastBuzz<gap)return;lastBuzz=n
 
 /* ---- flow of the game ---- */
 function say(t,s=4){$('say').textContent=t;$('say').classList.add('on');sayT=s}
-function begin(nw){w=nw;snaps=[structuredClone(w)];snapT=0;started=false;userZoom=1;speed=1;slow=false;endT=0;colNow=null;cam.x=w.p.x;cam.y=w.p.y;cam.z=zoomFor()*.6;mode='play';show();
-  say(w.drift?'Nothing to win or lose. As you grow, the pond opens up. '+how():KINDS[w.kind].s+' '+goalText()+' '+how(),8)}
+function begin(nw){w=nw;snaps=[structuredClone(w)];snapT=0;started=false;intro=true;userZoom=1;speed=1;slow=false;endT=0;colNow=null;cam.x=w.p.x;cam.y=w.p.y;cam.z=zoomFor()*.6;mode='play';show();
+  say(w.drift?'As you grow, the pond opens up. '+how():KINDS[w.kind].s+' '+how(),8)}
 const how=()=>st.steer?Tap()+' behind yourself to push off.':Tap()+' where you want to go.';
 const seedNew=()=>(Math.random()*1e6|0)+1;
-function newPond(){let n,i=0;do n=makePond(st.d,seedNew());while(i++<12&&last&&(n.kind===last.kind||n.goal===last.goal&&i<8));last={kind:n.kind,goal:n.goal};losses=0;begin(n)}let last=null;
+function newPond(){let n,i=0;do n=makePond(st.d,seedNew());while(i++<12&&last&&(n.kind===last.kind||n.goal===last.goal&&i<8));last={kind:n.kind,goal:n.goal};begin(n)}let last=null;
 function again(){begin(w.drift?makeDrift(seedNew()):makePond(w.d,w.seed))}
-function goalText(){return{grow:'Become the largest in the pond.',size:'Grow until you fill the dotted ring.',elder:'Grow large enough to absorb the old sleeper.',lanterns:`Absorb the ${w.lan} star-marked ones.`,none:'Drift.'}[w.goal]}
 function rewind(){if(!w||mode==='menu'||mode==='pause'||w.state==='won'||w.state==='starved')return;if(w.rew===0){if(mode==='play')say('No rewinds on this difficulty, or none left.',2.5);return}
-  if(!snaps.length)return;const left=w.rew,k=Math.max(0,snaps.length-(w.state==='dead'?7:6));w=structuredClone(snaps[k]);snaps.length=Math.max(1,k+1);snapT=0;w.rew=left<0?-1:left-1;mode='play';slow=false;endT=0;speed=1;started=false;show();
+  if(!snaps.length)return;const left=w.rew,k=Math.max(0,snaps.length-(w.state==='dead'?7:6));w=structuredClone(snaps[k]);snaps.length=Math.max(1,k+1);snapT=0;w.rew=left<0?-1:left-1;mode='play';slow=false;endT=0;speed=1;started=intro=false;show();
   say(w.rew<0?`Rewound a few seconds. The pond waits for your ${Tap().toLowerCase()}.`:`Rewound. ${w.rew} left. The pond waits for your ${Tap().toLowerCase()}.`,4)}
-function show(){$('menu').hidden=mode!=='menu';$('hud').hidden=mode==='menu';$('hud').classList.toggle('behind',mode==='pause'||mode==='end');$('card').hidden=mode!=='pause'&&mode!=='end';
+function show(){$('menu').hidden=mode!=='menu';$('hud').hidden=mode==='menu';$('hud').classList.toggle('behind',mode==='pause'||mode==='end');$('hud').classList.toggle('intro',intro);$('intro').hidden=!intro||mode!=='play';$('famerlo').hidden=mode==='play';$('card').hidden=mode!=='pause'&&mode!=='end';
   document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===speed));
   $('sndt').textContent=st.snd?'Sound on':'Sound off';$('snd').setAttribute('aria-label',st.snd?'Sound on':'Sound off');$('snd').classList.toggle('muted',!st.snd);$('rew').hidden=w.rew===0;$('rew').textContent=w.rew>0?`Rewind (${w.rew})`:'Rewind';
-  if(mode!=='menu'){$('gt').textContent=w.drift?'Endless drift':KINDS[w.kind].n+(w.twist?' with '+{current:'currents',night:'night',stones:'stones',shy:'shy ones'}[w.twist]:'');$('gs').textContent=w.drift?'No goal. Large ones only nudge you.':goalText();$('bar').hidden=w.drift}
-  LEVELS.forEach((l,i)=>{$('d'+i).setAttribute('aria-pressed',i===st.d);$('e'+i).setAttribute('aria-pressed',i===st.d)});$('cd').hidden=!(mode==='end'&&w.state==='won');$('dd').textContent=$('cdd').textContent=LEVELS[st.d].d+(st.wins[st.d]?` ${st.wins[st.d]} cleared so far.`:'');
-  $('st0').setAttribute('aria-pressed',!st.steer);$('st1').setAttribute('aria-pressed',!!st.steer);boxes()}
-function card(t,s,bs){$('ct').textContent=t;$('cs').textContent=s;$('cb').replaceChildren(...bs.filter(Boolean).map(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;if(!i)b.className='go';return b}));show();cardAt=performance.now();if(!touch)$('cb').firstChild?.focus({preventScroll:true})}
-/* The card appears where you were just tapping: ignore a tap that was meant for the pond. */
-let cardAt=0;$('card').addEventListener('click',e=>{if(mode==='end'&&e.detail&&performance.now()-cardAt<450){e.stopPropagation();e.preventDefault()}},true);
+  if(mode!=='menu'){$('gt').textContent=$('it').textContent=title(w);$('gi').innerHTML=$('ii').innerHTML=$('ci').innerHTML=picture(w.goal);$('is').textContent=hint(w);$('ik').textContent=w.drift?'':pondName();
+    $('bar').hidden=w.drift||w.goal==='lanterns';$('stars').hidden=w.goal!=='lanterns';showStars()}
+  LEVELS.forEach((l,i)=>{$('d'+i).setAttribute('aria-pressed',i===st.d);$('e'+i).setAttribute('aria-pressed',i===st.d)});$('dd').textContent=$('cdd').textContent=LEVELS[st.d].d+(st.wins[st.d]?` ${st.wins[st.d]} cleared so far.`:'');
+  document.querySelectorAll('[data-steer]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.steer===st.steer));boxes()}
+const pondName=()=>KINDS[w.kind].n+(w.twist?' with '+{current:'currents',night:'night',stones:'stones',shy:'shy ones'}[w.twist]:'');
+let starsNow='';function showStars(){if(w.goal!=='lanterns'||starsNow===w.got+'/'+w.lan)return;starsNow=w.got+'/'+w.lan;$('stars').innerHTML=stars(w.got,w.lan);$('stars').setAttribute('aria-label',`${w.got} of ${w.lan} stars caught`)}
+/* The card when paused or finished. acts: what to do with this pond. Below or above it: another pond, with the
+   difficulty for it. `next` names that button, and puts it first when this pond is over. */
+function card(t,s,acts,next){$('ct').textContent=t;$('cs').textContent=s;$('cb').replaceChildren(...acts.filter(Boolean).map(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;if(!i&&!next)b.className='go';return b}));
+  $('new').textContent=next||'New pond';$('new').classList.toggle('go',!!next);$('cd').hidden=w.drift;$('cst').hidden=mode!=='pause';$('ch').after(...next?[$('cd'),$('cb')]:[$('cb'),$('cd')]);(next?$('cb'):$('ce')).append($('home'));$('ce').hidden=!!next;$('card').classList.toggle('paused',mode==='pause');
+  show();$('card').scrollTop=0;cardAt=performance.now();if(!touch)$('card').querySelector('.go').focus({preventScroll:true})}
+/* The card and the footer appear where you were just tapping: ignore a tap that was meant for the pond. */
+let cardAt=0;for(const i of['card','famerlo'])$(i).addEventListener('click',e=>{if(mode==='end'&&e.detail&&performance.now()-cardAt<450){e.stopPropagation();e.preventDefault()}},true);
 function menu(){mode='menu';w=makeDrift(seedNew());colNow=null;cam={x:0,y:0,z:zoomFor()};show()}
 function pause(){if(mode==='pause'){mode='play';show();return}if(mode!=='play')return;mode='pause';release();slow=false;
-  card('Paused',(w.drift?'Endless drift':`${LEVELS[w.d].n} pond, ${clock()} in`)+'.',[['Carry on',pause],!w.drift&&['Restart this pond',again],!w.drift&&['New pond',newPond],['How to play / About us',about],['Start screen',menu]])}
-/* How to play, and about Famerlo. Lies on top of the start screen or the pause card. */
+  card('Paused',w.drift?'Endless drift.':`${title(w)}. ${LEVELS[w.d].n} pond, ${clock()} in.`,[['Carry on',pause],!w.drift&&['Restart this pond',again]])}
+/* How to play, and about Famerlo. Lies on top of the start screen. */
 let aboutFrom=null;
-function about(){aboutFrom=document.activeElement;$('about').hidden=false;$('about').querySelector('.prose').scrollTop=0;$('menu').inert=$('card').inert=true;$('aboutx').focus({preventScroll:true,focusVisible:false})}
-function closeAbout(){$('about').hidden=true;$('menu').inert=$('card').inert=false;aboutFrom?.focus?.({preventScroll:true,focusVisible:false})}
+function about(){aboutFrom=document.activeElement;$('about').hidden=false;$('about').querySelector('.prose').scrollTop=0;$('menu').inert=true;$('aboutx').focus({preventScroll:true,focusVisible:false})}
+function closeAbout(){$('about').hidden=true;$('menu').inert=false;aboutFrom?.focus?.({preventScroll:true,focusVisible:false})}
 const clock=()=>{const s=Math.round(w.t);return s<60?s+(s===1?' second':' seconds'):`${s/60|0} min ${s%60} s`};
-const shift=d=>()=>{st.d=w.d+d;save();newPond()};
-function finish(){mode='end';release();
-  buzz(w.state==='won'?'success':'warning',0);if(w.state==='won'){st.wins[w.d]++;st.d=w.d;save();card(pickOne(['Lovely.','The pond is yours.','Nicely drifted.']),`${clock()}, ${w.puffs} puffs, ${w.eaten} absorbed.`,[['Next pond',newPond],['Play this one again',again],['Start screen',menu]])}
-  else if(w.state==='starved'){losses++;card('Nothing left to eat','Everyone else in the pond is larger than you now, so this one is over. The others eat too, so go for the nearby food early.',[['Same pond again',again],['New pond',newPond],w.d>0&&losses>1&&[`Ease to ${LEVELS[w.d-1].n}`,shift(-1)],['Start screen',menu]])}
-  else{losses++;card('Swallowed',w.rew===0?'It happens to every drop.':'You can go back a few seconds and drift another way.',[w.rew!==0&&['Rewind',rewind],['Same pond again',again],['New pond',newPond],w.d>0&&losses>1&&[`Ease to ${LEVELS[w.d-1].n}`,shift(-1)],['Start screen',menu]])}}
+function finish(){mode='end';release();buzz(w.state==='won'?'success':'warning',0);
+  if(w.state==='won'){st.wins[w.d]++;save();card(pickOne(['Lovely.','The pond is yours.','Nicely drifted.']),`${clock()}, ${w.puffs} puffs, ${w.eaten} absorbed.`,[['Play this one again',again]],'Next pond')}
+  else if(w.state==='starved')card('Nothing left to eat','Everyone else is larger than you now. The others eat too, so go for the nearby food early.',[['Same pond again',again]],'New pond');
+  else card('Swallowed','You can go back a few seconds and drift another way.',[w.rew!==0&&['Rewind',rewind],['Same pond again',again]])}
 const pickOne=a=>a[Math.random()*a.length|0];
 
 /* ---- input ---- */
 $('seg').innerHTML=LEVELS.map((l,i)=>`<button id="d${i}">${l.n}</button>`).join('');
 $('cseg').innerHTML=LEVELS.map((l,i)=>`<button id="e${i}">${l.n}</button>`).join('');
 LEVELS.forEach((l,i)=>$('d'+i).onclick=$('e'+i).onclick=()=>{st.d=i;save();show()});
-$('st0').onclick=()=>{st.steer=0;save();show()};$('st1').onclick=()=>{st.steer=1;save();show()};
+document.querySelectorAll('[data-steer]').forEach(b=>b.onclick=()=>{st.steer=+b.dataset.steer;save();show()});
+$('new').onclick=newPond;$('home').onclick=menu;
 $('play').onclick=()=>{audio();newPond()};$('drift').onclick=()=>{audio();begin(makeDrift(seedNew()))};
-$('howto').onclick=about;$('aboutx').onclick=closeAbout;wireLinks(()=>{if(mode==='play')pause()});
+$('howto').onclick=about;document.querySelectorAll('[data-goal]').forEach(e=>e.innerHTML=picture(e.dataset.goal));$('aboutx').onclick=closeAbout;wireLinks(()=>{if(mode==='play')pause()});
 $('pause').onclick=pause;$('rew').onclick=rewind;$('snd').onclick=sound;
 function sound(){st.snd=st.snd?0:1;save();audio();if(out)out.gain.value=st.snd?.5:0;show()}
 function setSpeed(s){speed=s;show()}document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
 const toWorld=(x,y)=>[(x-W/2-off())/cam.z+cam.x,(y-H/2)/cam.z+cam.y];
 const off=()=>mode==='menu'&&W>760?Math.min(230,W*.17):0;
-function doPuff(){const[x,y]=toWorld(mouse.x,mouse.y),s=st.steer?-1:1;if(puff(w,(x-w.p.x)*s,(y-w.p.y)*s)){started=true;puffT=.17}}
+function doPuff(){const[x,y]=toWorld(mouse.x,mouse.y),s=st.steer?-1:1;if(puff(w,(x-w.p.x)*s,(y-w.p.y)*s)){started=true;puffT=.17;if(intro){intro=false;show()}}}
 /* Mouse: left puffs, right slows time. Touch: one finger puffs, two fingers slow time and pinch to zoom.
    A finger waits a moment before the first puff, since a puff costs some of you and it may be the start of a pinch. */
 const fingers=new Map(),HOLD=70;let pinch=null,press=0,keySlow=false;
@@ -186,17 +194,23 @@ function drawMote(q,fade){const p=w.p,sr=q.r*cam.z,al=Math.min(1,q.age*1.2+(q.k=
     else if(!q.lan){g.globalAlpha=al*.4;g.fillStyle=food?'#2b9d8f':'#8f1626';g.beginPath();g.arc(x+Math.cos(q.ph)*r*.2,y+Math.sin(q.ph)*r*.2,r*.24,0,TAU);g.fill();g.globalAlpha=al}}
   if(q.lan){star(x,y,Math.max(r*.5,7/cam.z),now*.3+q.ph);g.fillStyle='#ffd23f';g.fill();g.strokeStyle='#5a3d00';g.lineWidth=Math.max(1.2/cam.z,r*.03);g.stroke()}
 }
+const crowned=()=>{const m=biggest(w);return w.m.find(q=>q.r===m&&q.k!=='frog')};
+/* The largest one wears a crown. Always large enough to see, also on a small one far out. */
+function crown(q){const s=Math.max(q.r*.42,9/cam.z);g.globalAlpha=1;g.beginPath();for(const[x,y]of CROWN)g.lineTo(q.x+x*s,q.y-q.r*.93+y*s);g.closePath();g.fillStyle='#ffd23f';g.fill();g.lineJoin='round';g.strokeStyle='#5a3d00';g.lineWidth=Math.max(1.6/cam.z,s*.12);g.stroke()}
+/* The sleeper breathes a z or two. */
+function zzz(q,r){g.strokeStyle='#f3fbf6';g.lineCap=g.lineJoin='round';for(const i of[0,1]){const u=calm?.4+i*.25:(now*.22+i*.5)%1,s=r*(.13+u*.1),x=q.x+r*(.72+u*.42),y=q.y-r*(.78+u*.55);g.globalAlpha=Math.min(1,u*5,(1-u)*2.5)*.9;g.lineWidth=s*.34;g.beginPath();g.moveTo(x-s,y-s);g.lineTo(x+s,y-s);g.lineTo(x-s,y+s);g.lineTo(x+s,y+s);g.stroke()}g.globalAlpha=1}
 function drawPlayer(){const p=w.p;if(!p.r)return;const v=Math.hypot(p.vx,p.vy),a=Math.atan2(p.vy,p.vx),sq=Math.min(.07,v/1500),hurt=w.hurt>.3&&(calm||Math.sin(now*30)>0),r=p.r;
   g.globalAlpha=.16;g.fillStyle='#fff3b0';g.beginPath();g.arc(p.x,p.y,r*1.32+Math.sin(now*1.6)*r*.04,0,TAU);g.fill();g.globalAlpha=1;
   blob(p.x,p.y,r,r*cam.z,now,.01,4,sq,a);g.fillStyle=hurt?'#ff9d6b':'#ffd23f';g.fill();g.strokeStyle='#fff6cf';g.lineWidth=Math.max(1.8/cam.z,r*.07);g.stroke();
   g.globalAlpha=.28;g.fillStyle='#c26a00';g.beginPath();g.arc(p.x,p.y,r*.93,-.5,2.1);g.arc(p.x-r*.24,p.y-r*.24,r*.86,1.95,-.35,true);g.fill();
   g.globalAlpha=.9;g.fillStyle='#fff';g.beginPath();g.ellipse(p.x-r*.42,p.y-r*.52,r*.2,r*.11,-.75,0,TAU);g.fill();g.globalAlpha=1;
   let ea=v>6?a:Math.PI/2;const blink=now%4.7<.14||w.state==='won'||w.state==='starved';eyes(p.x,p.y,r,ea,'#4a2f00',blink)}
-function arrow(q){const[z,cx,cy]=[cam.z,W/2+off(),H/2],x=(q.x-cam.x)*z+cx,y=(q.y-cam.y)*z+cy,m=34;if(x>-q.r*z&&x<W+q.r*z&&y>-q.r*z&&y<H+q.r*z)return;
+/* Points to what the goal is about when it is out of sight: a star, the sleeper, or whoever wears the crown */
+function arrow(q,king){const[z,cx,cy]=[cam.z,W/2+off(),H/2],x=(q.x-cam.x)*z+cx,y=(q.y-cam.y)*z+cy,m=34;if(x>-q.r*z&&x<W+q.r*z&&y>-q.r*z&&y<H+q.r*z)return;
   const a=Math.atan2(y-cy,x-cx),k=Math.min((W/2-(hudBoxes[0]?.left??16)-18)/Math.abs(Math.cos(a)||1e-6),(H/2-m)/Math.abs(Math.sin(a)||1e-6)),X=cx+Math.cos(a)*k;let Y=cy+Math.sin(a)*k;
   if(hudBoxes[0])Y=Math.max(Y,hudBoxes[0].top+20); // below the Dynamic Island
   for(const b of hudBoxes)if(X>b.left-24&&X<b.right+24&&Y>b.top-24&&Y<b.bottom+24)Y=b.top<H/2?b.bottom+24:b.top-24;
-  g.save();g.translate(X,Y);g.fillStyle=eats(w,q)?'#c4fbe8':'#ff7059';g.beginPath();g.arc(0,0,13,0,TAU);g.fill();star(0,0,8,-Math.PI/2);g.fillStyle='#4a3300';g.fill();g.rotate(a);g.fillStyle=eats(w,q)?'#c4fbe8':'#ff7059';g.beginPath();g.moveTo(21,0);g.lineTo(13,-6);g.lineTo(13,6);g.fill();g.restore()}
+  g.save();g.translate(X,Y);g.fillStyle=eats(w,q)?'#c4fbe8':'#ff7059';g.beginPath();g.arc(0,0,13,0,TAU);g.fill();if(q.elder)eyes(0,0,13,Math.PI/2,'#4b0c14',true);else{if(king){g.beginPath();for(const[x,y]of CROWN)g.lineTo(x*7,4.5+y*8);g.closePath()}else star(0,0,8,-Math.PI/2);g.fillStyle='#4a3300';g.fill()}g.rotate(a);g.fillStyle=eats(w,q)?'#c4fbe8':'#ff7059';g.beginPath();g.moveTo(21,0);g.lineTo(13,-6);g.lineTo(13,6);g.fill();g.restore()}
 function draw(rt){const pl=PAL[w.pal],k=colNow?Math.min(1,rt*.8):1;colNow=pl.map((c,i)=>colNow?mix(colNow[i],c,k):mix(c,c,0));const[ci,co,cs,cp,cb,cl]=colNow,z=cam.z,ox=W/2+off(),oy=H/2;
   g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;g.fillStyle=rgb(cb);g.fillRect(0,0,W,H);
   g.setTransform(D*z,0,0,D*z,D*(ox-cam.x*z),D*(oy-cam.y*z));
@@ -231,10 +245,11 @@ function draw(rt){const pl=PAL[w.pal],k=colNow?Math.min(1,rt*.8):1;colNow=pl.map
     let x=p.x,y=p.y,a=p.vx,b=p.vy;const kk=w.vort.length?.24:.03,h=.1;g.fillStyle='#fff6cf';for(let i=1;i<=34;i++){flow(w,x,y,F);a+=(F[0]-a)*kk*h;b+=(F[1]-b)*kk*h;x+=a*h;y+=b*h;if(Math.hypot(x,y)>w.R-p.r)break;if(i%3===0&&Math.hypot(x-p.x,y-p.y)>p.r*1.25){g.globalAlpha=.7*(1-i/36);g.beginPath();g.arc(x,y,2.3/z,0,TAU);g.fill()}}
     if(mouse.seen&&mode==='play'&&(!touch||down)){const[mx,my]=toWorld(mouse.x,mouse.y),t=Math.atan2(my-p.y,mx-p.x)+(st.steer?Math.PI:0),R=p.r*1.3+6/z;g.globalAlpha=.95;g.save();g.translate(p.x+Math.cos(t)*R,p.y+Math.sin(t)*R);g.rotate(t);g.scale(1/z,1/z);g.beginPath();g.moveTo(9,0);g.lineTo(-3,-6);g.lineTo(-3,6);g.closePath();g.fill();g.restore()}
     if(w.goal==='size'){g.globalAlpha=.75;g.strokeStyle='#fff6cf';g.lineWidth=2/z;g.setLineDash([3/z,7/z]);g.beginPath();g.arc(p.x,p.y,w.target,0,TAU);g.stroke();g.setLineDash([])}
-    if(w.goal==='grow'){const m=biggest(w),q=w.m.find(q=>q.r===m&&q.k!=='frog');if(q){g.globalAlpha=.8;g.strokeStyle='#ffd23f';g.lineWidth=2/z;g.setLineDash([3/z,7/z]);g.beginPath();g.arc(q.x,q.y,q.r*1.12+4/z,0,TAU);g.stroke();g.setLineDash([])}}}
+    if(w.goal==='grow'){const q=crowned();if(q)crown(q)}}
+  for(const q of w.m)if(q.elder&&w.state==='play'&&vis(q.x,q.y,q.r*2.5))zzz(q,q.r);
   g.globalAlpha=1;drawPlayer();
   for(const q of w.m)if(q.k==='frog'&&vis(q.x,q.y,q.r*4))drawMote(q,glow(q,dim)); // frogs last: they leap over everything
-  g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;if(mode==='play')for(const q of w.m)if(q.lan||q.elder)arrow(q);
+  g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;if(mode==='play'){for(const q of w.m)if(q.lan||q.elder)arrow(q);if(w.goal==='grow'){const q=crowned();if(q)arrow(q,1)}}
   if(w.hurt>0&&mode==='play'){const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(244,85,63,0)');v.addColorStop(1,`rgba(244,85,63,${.32*Math.min(1,w.hurt)})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
   if(slow&&mode==='play'){g.strokeStyle='rgba(196,251,232,.55)';g.lineWidth=6;g.strokeRect(3,3,W-6,H-6)}
 }
@@ -254,14 +269,15 @@ function advance(rt){
   // camera eases toward you, and drifts to the pond's centre when zoomed right out
   const z=zoomFor(),e=1-Math.exp(-rt*2.2),half=Math.min(W,H)/2/z,c=Math.max(0,Math.min(1,(half/w.R-.55)/.45));cam.z+=(z-cam.z)*(1-Math.exp(-rt*(cam.z>z*1.5||cam.z<z*.6?1.1:2.2)));
   if(w.p.r){cam.x+=(w.p.x*(1-c)-cam.x)*e*1.6;cam.y+=(w.p.y*(1-c)-cam.y)*e*1.6}
-  if((hudT-=rt)<0&&mode==='play'&&!w.drift){hudT=.12;const o=progress(w);$('bi').style.width=Math.min(100,o.f*100)+'%';if(w.goal==='lanterns')$('gs').textContent=`Absorb the star-marked ones: ${w.got} of ${w.lan}.`;if(w.goal==='elder')$('gs').textContent=o.f>=1?'You are large enough. Absorb the old sleeper.':goalText()}
+  if((hudT-=rt)<0&&mode==='play'&&!w.drift){hudT=.12;const o=progress(w);$('bi').style.width=Math.min(100,o.f*100)+'%';if(w.goal==='lanterns')showStars();if(w.goal==='elder')$('gt').textContent=o.f>=1?'Now absorb the sleeper':title(w)}
 }
 function frame(t){const rt=Math.min(.05,(t-prev)/1000||0);prev=t;advance(rt);draw(rt);requestAnimationFrame(frame)}
 
 /* A fixed moment to look at, for App Store screenshots and tests: the autoplayer plays a known pond for a while. */
-const SCENES={play:[1,2024,'stones',9],night:[2,77,'night',14],frogs:[3,4,'current',10],giants:[1,9,'giants',12]};
+const SCENES={goal:[1,5,'still',0],play:[1,2024,'stones',9],night:[2,77,'night',14],frogs:[3,4,'current',10],giants:[1,9,'giants',12]};
 function scene(n){const c=SCENES[n];if(n==='drift'){const q=makeDrift(12);run(q,16);begin(q)}else if(c){const q=makePond(c[0],c[1],c[2]);run(q,c[3]);begin(q)}else{if(n==='about')about();return}
-  cam.z=zoomFor();$('say').classList.remove('on');sayT=0}
+  if(n!=='goal'){intro=false;show()}
+  cam.z=zoomFor();$('say').classList.remove('on');sayT=0;advance(0)}
 function run(q,secs){let b=0;for(let t=0;t<secs&&q.state==='play';t+=1/60){step(q,1/60);if((b-=1/60)<0){b=.22;const v=bot(q);if(v)puff(q,...v)}}q.ev.length=0}
 
 export function start(){menu();scene(window.__LULL_SCENE__);requestAnimationFrame(t=>{frame(t);ready()})}

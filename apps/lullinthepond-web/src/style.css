@@ -3,11 +3,12 @@
 @font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2')}
 
 :root{color-scheme:dark;--deep:#0a3440;--deep2:#114a59;--ink:#f3fbf6;--soft:#b9dad8;--sun:#ffd23f;--sunink:#3a2a00;--coral:#ff7059;--mint:#c4fbe8;
-  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
+  --foot:0px;--mid:calc(50% + var(--st)/2 - var(--foot)/2)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-body{display:flex;flex-direction:column;height:100dvh}
+body{position:relative;height:100dvh}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:500;line-height:1.05;margin:0}
 p{margin:0}
 button{font:600 16px/1.2 Fredoka,Nunito,sans-serif;color:var(--ink);background:var(--deep2);border:0;border-radius:14px;min-height:44px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
@@ -15,17 +16,16 @@ button{font:600 16px/1.2 Fredoka,Nunito,sans-serif;color:var(--ink);background:v
 button:focus-visible,a:focus-visible,.prose:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button.go{background:var(--sun);color:var(--sunink)}
 button[aria-pressed=true]{background:var(--mint);color:#083039}
-button.link{background:none;color:var(--soft);text-decoration:underline;font:500 15px/1.2 Nunito,sans-serif;padding:4px}
 [hidden]{display:none!important}
 /* The wording follows the last thing used to point with */
 [data-input=mouse] .by-touch,[data-input=touch] .by-mouse{display:none}
 
-/* The pond gets all the room above the Famerlo footer, which never covers it */
-#stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+/* The pond fills the window. --foot: height of the Famerlo footer (game.js), which panels stay above */
+#stage{position:absolute;inset:0;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
 
-.panel{position:absolute;background:var(--deep);border-radius:26px;padding:26px;display:grid;gap:16px;max-height:calc(100% - 24px - var(--st));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-#menu{left:max(16px,3vw,var(--sl));top:calc(50% + var(--st)/2);transform:translateY(-50%);width:min(430px,calc(100% - 32px))}
+.panel{position:absolute;background:var(--deep);border-radius:26px;padding:26px;display:grid;gap:16px;max-height:calc(100% - 20px - var(--st) - var(--foot));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#menu{left:max(16px,3vw,var(--sl));top:var(--mid);transform:translateY(-50%);width:min(430px,calc(100% - 32px))}
 #menu h1{font-size:clamp(34px,10vw,46px);margin-bottom:8px}
 .lead{color:var(--soft)}
 .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -36,20 +36,33 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-a
 .row{display:flex;flex-wrap:wrap;gap:8px}.row .go{flex:1 1 auto}
 .keys{font-size:14px;color:var(--soft);line-height:1.6}
 .keys b{color:var(--ink);font-weight:700}
-#card,#about{left:50%;top:calc(50% + var(--st)/2);transform:translate(-50%,-50%);width:min(430px,calc(100% - 32px))}
+#card,#about{left:50%;top:var(--mid);transform:translate(-50%,-50%);width:min(430px,calc(100% - 32px))}
 #card h2,#about h2{font-size:32px}
+#ch{display:flex;gap:14px;align-items:center}#ch h2{margin-bottom:4px}
+#cdd+.row{margin-top:10px}#cd .row button{flex:1}
+.pic{flex:none;display:block}.pic svg{display:block;width:100%;height:100%}
+#ch .pic{width:60px;height:60px}
 #about{width:min(560px,calc(100% - 24px));grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;z-index:2}
 .prose{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;gap:10px;padding-right:6px;color:var(--soft);-webkit-overflow-scrolling:touch}
 .prose b{color:var(--ink)}.prose h3{font-size:22px;color:var(--ink);margin-top:10px}
 .prose ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.prose .goals{list-style:none;padding:0;gap:10px}.goals li{display:flex;gap:12px;align-items:center}.goals .pic{width:44px;height:44px}
 .prose a{color:var(--sun);display:inline-block;padding:4px 0}
 .prose .c-you{color:var(--sun)}.prose .c-food{color:var(--mint)}.prose .c-big{color:#ff9d6b}
 
 #hud{position:absolute;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
-#goal{position:absolute;left:calc(16px + var(--sl));top:calc(14px + var(--st));width:min(300px,calc(100% - 210px - var(--sl) - var(--sr)));text-shadow:0 1px 6px #0007}
-#goal h2{font-size:19px}
-#goal p{font-size:15px}
+#goal{position:absolute;left:calc(16px + var(--sl));top:calc(14px + var(--st));width:max-content;min-width:190px;max-width:min(340px,calc(100% - 230px - var(--sl) - var(--sr)));padding:7px 16px 7px 9px;border-radius:18px;background:#0a3440a6;display:flex;gap:10px;align-items:center;text-shadow:0 1px 6px #0007}
+#goal>div{flex:1}
+#goal .pic{width:46px;height:46px}
+#goal h2{font-size:20px}
+#stars{display:flex;gap:3px;margin-top:4px}#stars svg{width:22px;height:22px}
+/* The goal, large, until the first puff. Above the middle, where you are. */
+#intro{position:absolute;left:50%;bottom:calc(50% + 48px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:14px 24px 16px;border-radius:26px;background:#0a3440d9;text-align:center;display:grid;gap:6px;justify-items:center}
+#intro .pic{width:92px;height:92px}
+#intro h2{font-size:30px}
+#ik{font-size:14px;color:var(--soft)}#ik:empty{display:none}#is{font-size:16px}
+#hud.intro #goal{visibility:hidden}
 #bar{height:8px;border-radius:9px;background:#0006;margin-top:7px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px}
 .tools{position:absolute;display:flex;gap:6px}
@@ -58,14 +71,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-a
 .tools svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #snd.muted .on,#snd:not(.muted) .off{display:none}
 #tr{right:calc(14px + var(--sr));top:calc(14px + var(--st))}
-#bl{left:50%;bottom:14px;transform:translateX(-50%)}
-#say{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));text-align:center;font:500 20px/1.35 Fredoka,sans-serif;text-shadow:0 1px 8px #000a;opacity:0;transition:opacity .6s}
+#bl{left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%)}
+#say{position:absolute;left:50%;bottom:calc(72px + var(--sb));transform:translateX(-50%);width:min(520px,calc(100% - 32px));text-align:center;font:500 20px/1.35 Fredoka,sans-serif;text-shadow:0 1px 8px #000a;opacity:0;transition:opacity .6s}
 #say.on{opacity:1}
+/* Paused or finished: the card says it all, and the footer needs the room */
+#hud.behind #goal,#hud.behind #bl,#hud.behind #say{visibility:hidden}
 /* Panels that lie under How to play step out of the way */
 .panel[inert]{visibility:hidden}
 
-/* Famerlo: static, below the pond, never over it (docs/game-design-philosophy.md) */
-#famerlo{flex:none;background:#fffbf5;padding-bottom:var(--sb)}
+/* Famerlo: static, and away while you play (docs/game-design-philosophy.md) */
+#famerlo{position:absolute;left:0;right:0;bottom:0;background:#fffbf5;padding-bottom:var(--sb)}
 #famerlo a{display:block;padding:9px 16px;text-align:center;font:500 13px/1.4 Nunito,sans-serif;color:#5b616b;text-decoration:none}
 #famerlo b{display:block;font-weight:700}
 #famerlo svg{width:20px;height:7.5px;margin-right:5px}
@@ -76,7 +91,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-a
 @media(max-height:760px){#menu h1{font-size:38px}.panel{gap:11px;padding:18px 22px}#dd{min-height:0}}
 @media(max-width:620px){
   .tools svg{display:block}#tr span{display:none}#tr button{width:44px;padding:10px;display:grid;place-items:center}
-  #goal{width:calc(100% - 140px)}
+  #goal{left:calc(12px + var(--sl));max-width:calc(100% - 130px)}#goal h2{font-size:18px}
   #bl{gap:5px;max-width:calc(100% - 16px)}#bl button{padding:8px 11px;font-size:14px}
   #say{font-size:18px}
   #hud.behind .tools{visibility:hidden} /* no room for these around the card */
@@ -89,14 +104,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-a
 @media(max-width:480px) and (max-height:700px){
   .panel{padding:14px 16px;gap:9px}#menu h1{font-size:28px;margin-bottom:2px}.lead,#dd,#cdd,.keys{font-size:14px;line-height:1.35}#dd,#cdd{margin-top:6px}.lab{margin-bottom:5px}
   #famerlo a{padding:6px 4px;font-size:11.5px}#famerlo u{white-space:nowrap;margin-left:3px}
-  #menu .row{flex-wrap:nowrap}#menu .row button{padding:8px 10px;font-size:15px;white-space:nowrap}
+  #card.paused #cdd{display:none}
+  #intro{grid-template-columns:auto auto;text-align:left;align-items:center;padding:8px 18px 8px 10px;gap:12px;width:calc(100% - 24px);max-width:none}#intro .pic{width:72px;height:72px}#intro h2{font-size:22px}#intro p{font-size:14px;line-height:1.35}
+  #menu .row,#card #cb{flex-wrap:nowrap}#card #ch .pic{width:48px;height:48px}#card h2{font-size:26px}#menu .row button,#card #cb button{padding:8px 10px;font-size:15px;white-space:nowrap}
 }
 /* Phone on its side: two columns, one-line footer */
 @media(max-height:480px) and (orientation:landscape){
   #menu{left:50%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 24px - var(--sl) - var(--sr)));grid-template-columns:1fr 1fr;gap:10px 22px;padding:14px 20px}
-  #menu h1{font-size:28px;margin-bottom:4px}.lead,.keys{font-size:14px;line-height:1.4}
+  #menu .row{align-items:start}#menu h1{font-size:28px;margin-bottom:4px}.lead,.keys{font-size:14px;line-height:1.4}
   #card h2,#about h2{font-size:26px}#cdd{min-height:0}
-  #card{width:min(560px,calc(100% - 32px))}#hud.behind .tools{visibility:hidden}
+  /* this pond to the left, another pond to the right */
+  #card{width:min(760px,calc(100% - 24px - var(--sl) - var(--sr)));grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:10px 22px;padding:14px 20px;align-items:start}
+  #card>*{grid-column:1}#cd{grid-column:2!important;grid-row:1/span 3}#cst{grid-row:auto}
+  #intro{grid-template-columns:auto auto;text-align:left;align-items:center;bottom:calc(50% + 34px);padding:8px 20px 8px 12px;gap:14px}#intro .pic{width:72px;height:72px}#intro h2{font-size:24px}#intro p{font-size:14px;line-height:1.35}
+  #hud.behind .tools{visibility:hidden}
   #famerlo a{padding:4px 16px;font-size:12px}#famerlo b,#famerlo span{display:inline}#famerlo span{margin-left:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

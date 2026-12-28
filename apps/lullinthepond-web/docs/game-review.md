@@ -61,3 +61,15 @@ Decided by the owner on 2026-12-27: the difficulty stays as it is, and rewinds a
 
 - **Colour.** Smaller ones are pale green, larger ones red. They also differ in brightness and outline (larger ones are jagged), so colour is not the only cue, but it has not been tried with a colour-blind player.
 - **Similar games.** The prototype's own description places it "in the spirit of Osmos". The idea is common and the artwork is its own, but don't name Osmos in the store text.
+
+## After the owner's test on an iPhone, 2026-12-28
+
+| Found | Change |
+|---|---|
+| After losing you couldn't choose another difficulty. "Ease to ..." only showed after losing the same pond twice | The same difficulty chooser on the pause card and on every end card |
+| Steering could only be changed by leaving the pond | Also on the pause card |
+| The goal was small print under the pond's name | A picture and a few words, first large, then in the corner |
+| A dotted ring meant "fill this" in one goal and "this is the largest" in another | The largest one wears a crown |
+| The arrow to the sleeper showed a star | It shows the sleeper. The crown has an arrow too |
+| The footer took room during play, and could be tapped by mistake | Away during play |
+| How to play / About us was a faint link | A button on the start screen, and only there |

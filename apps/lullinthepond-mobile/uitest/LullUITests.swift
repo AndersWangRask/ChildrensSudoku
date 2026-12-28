@@ -51,6 +51,25 @@ final class LullUITests: XCTestCase {
     }
   }
 
+  func testTheGoalAndTheFooter() {
+    let footer = web.links.matching(NSPredicate(format: "label CONTAINS 'Famerlo'")).firstMatch
+    XCTAssertTrue(footer.isHittable)
+    button("Play a new pond").tap()
+    let goal = web.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "Be the largest|Fill the ring|Absorb the sleeper|Catch [0-9] stars")).firstMatch
+    XCTAssertTrue(goal.waitForExistence(timeout: 5)); shot("goal")
+    XCTAssertFalse(footer.exists, "no footer while playing")
+    tapPond(0.5, 0.7); sleep(1); XCTAssertTrue(goal.exists); shot("goal-small")
+    button("Pause").tap(); XCTAssertTrue(footer.waitForExistence(timeout: 5)); XCTAssertTrue(footer.isHittable)
+  }
+
+  func testAnotherDifficultyFromThePauseCard() {
+    level("Gentle").tap(); button("Play a new pond").tap(); tapPond(0.5, 0.35); button("Pause").tap()
+    XCTAssertTrue(level("Drowsy").waitForExistence(timeout: 5)); level("Drowsy").tap()
+    XCTAssertTrue(button("New pond").isHittable); XCTAssertTrue(button("Start screen").isHittable); shot("pause")
+    button("New pond").tap(); tapPond(0.5, 0.35); button("Pause").tap()
+    XCTAssertTrue(text("Drowsy pond").waitForExistence(timeout: 5))
+  }
+
   func testLeavingTheAppPausesThePond() {
     button("Play a new pond").tap(); tapPond(0.5, 0.35)
     XCUIDevice.shared.press(.home); sleep(2); app.activate()
