@@ -73,9 +73,5 @@ https://famerlo.com/free-fruit-sudoku-for-kids/privacy (live)
 - Data used to track: None
 - The app does not collect any personal information
 
-## Screenshots Needed
-- 6.7" display (iPhone 15 Pro Max): 1290 x 2796
-- 6.5" display (iPhone 11 Pro Max): 1242 x 2688
-- iPad Pro 12.9" (6th gen): 2048 x 2732
-
-(Take these via Expo Go or the simulator)
+## Screenshots
+The sizes Apple asks for change. Current list and how to make them: `docs/app-store-release.md`.

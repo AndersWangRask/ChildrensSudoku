@@ -32,7 +32,7 @@ fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile --no-upload   # bu
 fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile               # and upload to TestFlight
 ```
 
-The first release needs the app to exist in App Store Connect: see `APP_STORE_METADATA.md`.
+The first release needs the app to exist in App Store Connect: see `docs/app-store-release.md`.
 
 ## In the simulator
 

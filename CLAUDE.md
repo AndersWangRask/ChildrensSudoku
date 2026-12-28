@@ -10,7 +10,7 @@ A monorepo of children's games published under the Famerlo brand. Currently cont
   The build and signing recipe is in famerlo-devman `docs/020 - Mac Mini Build Host.md`.
 - Sudoku web app is production-ready (PWA, SEO, accessibility)
 - Lull in the Pond (added 2026-12-27) runs on web and iOS from one code base. Version 1.0.0 (4)
-  is on TestFlight (2026-12-28). Live at famerlo.com/lull-in-the-pond/ since 2026-12-28; app not submitted; the remaining steps are in `apps/lullinthepond-mobile/APP_STORE_METADATA.md`
+  was submitted for App Store review on 2026-12-28. Live on the web at famerlo.com/lull-in-the-pond/ since the same day
 - Arrow Puzzle web app is in early development
 
 ## Architecture
@@ -86,6 +86,7 @@ node scripts/capture-lull-screenshots.mjs    # App Store screenshots
 See `docs/README.md` for a full index. Key documents:
 
 - [Game Design Philosophy](docs/game-design-philosophy.md) — Core design principles all games must follow: stress-free gameplay, the error emoji system, no IAP, no timers, user-chosen difficulty, and advertising guidelines. **Read this before designing or modifying any game.**
+- [Publishing an iOS app](docs/app-store-release.md) — From finished game to submitted for review: order of steps, screenshot sizes, fields, and what surprised us. **Read this before releasing an app, and add to it afterwards.**
 - [Monorepo Layout](docs/monorepo-layout.md) — Directory structure, conventions, and rationale for how the repo is organized. Covers apps, packages, tools, puzzles, and docs directories.
 
 ## Important Notes

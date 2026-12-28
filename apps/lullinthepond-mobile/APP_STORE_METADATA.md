@@ -1,12 +1,8 @@
 # App Store Metadata: Lull in the Pond
 
-## What is left before submitting
+## Status
 
-Version 1.0.0 (4) was uploaded to TestFlight on 2026-12-28.
-
-1. ~~Deploy the website, so that the privacy and support addresses below work.~~ Done 2026-12-28.
-2. Go through "Check on a real iPhone" in `README.md` with the TestFlight build.
-3. Fill in the text below, add the screenshots, and submit.
+Version 1.0.0 (4) was submitted for review on 2026-12-28. How to publish, step by step: `docs/app-store-release.md`.
 
 For a new build: push to `main`, then `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`.
 
