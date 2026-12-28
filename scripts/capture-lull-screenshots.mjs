@@ -15,12 +15,16 @@ const html = JSON.parse(source.slice(source.indexOf('export default ') + 15).tri
 // Room for the Dynamic Island and the home indicator, as on the device.
 const DEVICES = [
   { name: 'iphone-6.9', width: 440, height: 956, scale: 3, top: 62, bottom: 34 }, // 1320 x 2868
+  { name: 'iphone-6.5', width: 428, height: 926, scale: 3, top: 47, bottom: 34 }, // 1284 x 2778
+  { name: 'iphone-6.3', width: 402, height: 874, scale: 3, top: 62, bottom: 34 }, // 1206 x 2622
   { name: 'ipad-13', width: 1032, height: 1376, scale: 2, top: 24, bottom: 20 } // 2064 x 2752
 ]
 const SCENES = ['goal', 'play', 'night', 'frogs', 'giants', 'menu']
 
+// Only some of them: node scripts/capture-lull-screenshots.mjs iphone-6.5
+const only = process.argv.slice(2)
 const browser = await webkit.launch()
-for (const d of DEVICES) {
+for (const d of DEVICES.filter(d => !only.length || only.includes(d.name))) {
   const dir = path.join(mobile, 'store/screenshots', d.name)
   await mkdir(dir, { recursive: true })
   await Promise.all(SCENES.map(async (scene, i) => {
