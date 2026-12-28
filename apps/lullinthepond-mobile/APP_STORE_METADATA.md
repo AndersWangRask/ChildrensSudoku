@@ -2,7 +2,7 @@
 
 ## Status
 
-Version 1.0.0 (4) was submitted for review on 2026-12-28. How to publish, step by step: `docs/app-store-release.md`.
+Version 1.0.0 (4) was submitted for review on 2026-12-28. Apple asked for a screen recording and more information the same day (see Notes for App Review). No fault in the app was named. How to publish, step by step: `docs/app-store-release.md`.
 
 For a new build: push to `main`, then `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`.
 
@@ -74,4 +74,12 @@ Made by `node scripts/capture-lull-header.mjs`, followed by
 It can be added or changed after release without a new version. Search Results is left empty on purpose: Apple then shows the screenshots.
 
 ## Notes for App Review
-The whole game is inside the app and works in airplane mode. It collects nothing. The links in the footer and under "How to play / About us" open famerlo.com in Safari, after a parental gate.
+Asked for by Apple on 2026-12-28 (guideline 2.1, information needed). Fill in the brackets.
+
+1. Recording: attached, from a physical device: [iPhone model], iOS [version]. It starts with launching the app and shows the typical flow. The app has no accounts, user-generated content or paid content.
+2. Purpose and audience: Lull in the Pond is a calm, free game for children and families. The player is a small yellow drop that drifts in a pond, absorbs smaller drops and avoids larger ones. Each pond has one of four simple goals, shown as a picture and a few words. It offers relaxed play and practice in planning ahead, without countdowns, purchases or third-party ads. Players choose among five difficulty levels, and can rewind as often as they like after being swallowed.
+3. Setup and access: No login, setup or sample files are needed. Choose a difficulty and tap "Play a new pond". Tap where you want to go, or hold to keep moving. Two fingers slow time, and pinching zooms. "Endless drift" is a mode without a goal. "How to play / About us" is on the start screen.
+4. External services: None. The whole game is inside the app and works offline. It uses no data providers, authentication, payments, analytics, advertising networks or AI services, and collects no data. Links in the footer and on the "How to play / About us" page open our website, famerlo.com, in Safari, after a parental gate. The footer promotes our own product, Famerlo.
+5. Regional differences: None. The app works the same in all regions. Its language is English.
+6. Regulated industry or protected material: Not applicable. The game and its artwork are our own. It uses open-source software and two fonts, Fredoka and Nunito, under the SIL Open Font License.
+7. In-App Purchase: None. The app is free and has nothing to buy.

@@ -17,6 +17,7 @@ The whole way from a finished game to "Submitted for Review", in the order that 
 | Nowhere to upload the app icon | There is no such place. It comes from the build, and shows once a build is attached (step 6) |
 | Promotional Text and Copyright fields | Have both ready (step 4) |
 | Pricing must be set, also for a free app | Price schedule with 0.00 (step 7) |
+| First submission sent back within hours: "Guideline 2.1 - Information Needed - New App Submission". No fault in the app was named | Have the recording and the seven answers ready before submitting (step 8) |
 | Expo patch releases made `expo-doctor` fail, which stops every release | `npx expo install --fix` in each mobile app. They share one React Native, so test the other apps too |
 | A bug that only showed on the second end screen | Tests must go through each screen after every other, not once from a fresh start. A person playing on a real phone found it |
 
@@ -84,6 +85,30 @@ On the version page: **Build → Add Build**, choose the tested one, Save. The i
 - **Export compliance**: answered by `ITSAppUsesNonExemptEncryption: false` in `app.json`.
 - **Trader status (EU)**: a legal declaration by the account owner, who must decide it. Traders' contact details are shown in the EU.
 
-## 8. Submit
+## 8. Have the review material ready
+
+Apple asked for this after Lull's first submission (2026-12-28), and not for Fruit Sudoku. Put it in from the start, under **App Review Information**: the answers in Notes, the video as an attachment.
+
+**A screen recording from a real device**, not a simulator, on the latest iOS, 1 to 2 minutes. It must begin with launching the app.
+1. Update iOS, install the build that is submitted, turn on Do Not Disturb.
+2. Start recording from Control Center, go to the Home Screen, open the app from its icon.
+3. Show How to play, a whole round, the main controls, pause, and changing the difficulty.
+4. Show the parental gate: a wrong answer, then the right one, and the website opening.
+5. If the app has accounts, content made by users, or purchases, those must be shown too.
+
+**Test on every kind of device the app supports.** Apple asks for real ones. An app with `supportsTablet` needs an iPad. TestFlight is not allowed for children under 13 (Apple's TestFlight terms), so an adult tests, with their own account. One tester can use up to 30 devices, so an iPad needs no extra user in App Store Connect.
+
+**Seven answers.** Lull's are in `apps/lullinthepond-mobile/APP_STORE_METADATA.md`, under Notes for App Review:
+1. The recording: device and iOS version
+2. Purpose, audience, and what it gives the player
+3. How to get started. Login, if any
+4. External services. Ours: none, and where the links go
+5. Differences between regions
+6. Regulated industry or other people's material. Mention font and software licences
+7. What can be bought
+
+## 9. Submit
 
 **Add for Review**, then submit. Most reviews take a day or two. While waiting, leave the version as it is and the website up. If it is rejected, Apple says which guideline: note it in the table above, with what solved it.
+
+If Apple asks for information: answer with **Reply to App Review** on their message, put the same text in Notes, and resubmit the same build. A new build is only needed when the app itself must change.
