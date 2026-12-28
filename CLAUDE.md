@@ -9,8 +9,8 @@ A monorepo of children's games published under the Famerlo brand. Currently cont
   run on a Mac Mini build host. Version 1.0.0 (1) is on TestFlight (2026-11-21).
   The build and signing recipe is in famerlo-devman `docs/020 - Mac Mini Build Host.md`.
 - Sudoku web app is production-ready (PWA, SEO, accessibility)
-- Lull in the Pond (added 2026-12-27) runs on web and iOS from one code base. Version 1.0.0 (2)
-  is on TestFlight (2026-12-27). Website not deployed, app not submitted; the remaining steps are in `apps/lullinthepond-mobile/APP_STORE_METADATA.md`
+- Lull in the Pond (added 2026-12-27) runs on web and iOS from one code base. Version 1.0.0 (4)
+  is on TestFlight (2026-12-28). Website not deployed, app not submitted; the remaining steps are in `apps/lullinthepond-mobile/APP_STORE_METADATA.md`
 - Arrow Puzzle web app is in early development
 
 ## Architecture

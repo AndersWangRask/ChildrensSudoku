@@ -2,10 +2,10 @@
 
 ## What is left before submitting
 
-Version 1.0.0 (2) was uploaded to TestFlight on 2026-12-27.
+Version 1.0.0 (4) was uploaded to TestFlight on 2026-12-28.
 
 1. **Deploy the website**, so that the privacy and support addresses below work.
-2. Upload the version with the goal pictures (2026-12-28), and go through "Check on a real iPhone" in `README.md` with the TestFlight build.
+2. Go through "Check on a real iPhone" in `README.md` with the TestFlight build.
 3. Fill in the text below, add the screenshots, and submit.
 
 For a new build: push to `main`, then `fdevman ios-release ChildrensSudoku apps/lullinthepond-mobile`.

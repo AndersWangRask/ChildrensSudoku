@@ -77,8 +77,9 @@ const pondName=()=>KINDS[w.kind].n+(w.twist?' with '+{current:'currents',night:'
 let starsNow='';function showStars(){if(w.goal!=='lanterns'||starsNow===w.got+'/'+w.lan)return;starsNow=w.got+'/'+w.lan;$('stars').innerHTML=stars(w.got,w.lan);$('stars').setAttribute('aria-label',`${w.got} of ${w.lan} stars caught`)}
 /* The card when paused or finished. acts: what to do with this pond. Below or above it: another pond, with the
    difficulty for it. `next` names that button, and puts it first when this pond is over. */
+const home=$('home'); // kept here: emptying #cb takes it out of the page, where $() can't find it
 function card(t,s,acts,next){$('ct').textContent=t;$('cs').textContent=s;$('cb').replaceChildren(...acts.filter(Boolean).map(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;if(!i&&!next)b.className='go';return b}));
-  $('new').textContent=next||'New pond';$('new').classList.toggle('go',!!next);$('cd').hidden=w.drift;$('cst').hidden=mode!=='pause';$('ch').after(...next?[$('cd'),$('cb')]:[$('cb'),$('cd')]);(next?$('cb'):$('ce')).append($('home'));$('ce').hidden=!!next;$('card').classList.toggle('paused',mode==='pause');
+  $('new').textContent=next||'New pond';$('new').classList.toggle('go',!!next);$('cd').hidden=w.drift;$('cst').hidden=mode!=='pause';$('ch').after(...next?[$('cd'),$('cb')]:[$('cb'),$('cd')]);(next?$('cb'):$('ce')).append(home);$('ce').hidden=!!next;$('card').classList.toggle('paused',mode==='pause');
   show();$('card').scrollTop=0;cardAt=performance.now();if(!touch)$('card').querySelector('.go').focus({preventScroll:true})}
 /* The card and the footer appear where you were just tapping: ignore a tap that was meant for the pond. */
 let cardAt=0;for(const i of['card','famerlo'])$(i).addEventListener('click',e=>{if(mode==='end'&&e.detail&&performance.now()-cardAt<450){e.stopPropagation();e.preventDefault()}},true);
@@ -101,7 +102,7 @@ $('seg').innerHTML=LEVELS.map((l,i)=>`<button id="d${i}">${l.n}</button>`).join(
 $('cseg').innerHTML=LEVELS.map((l,i)=>`<button id="e${i}">${l.n}</button>`).join('');
 LEVELS.forEach((l,i)=>$('d'+i).onclick=$('e'+i).onclick=()=>{st.d=i;save();show()});
 document.querySelectorAll('[data-steer]').forEach(b=>b.onclick=()=>{st.steer=+b.dataset.steer;save();show()});
-$('new').onclick=newPond;$('home').onclick=menu;
+$('new').onclick=newPond;home.onclick=menu;
 $('play').onclick=()=>{audio();newPond()};$('drift').onclick=()=>{audio();begin(makeDrift(seedNew()))};
 $('howto').onclick=about;document.querySelectorAll('[data-goal]').forEach(e=>e.innerHTML=picture(e.dataset.goal));$('aboutx').onclick=closeAbout;wireLinks(()=>{if(mode==='play')pause()});
 $('pause').onclick=pause;$('rew').onclick=rewind;$('snd').onclick=sound;

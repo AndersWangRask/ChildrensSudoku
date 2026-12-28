@@ -182,6 +182,20 @@ for (const [how, first] of [['pause', 'Carry on'], ['dead', 'Rewind'], ['starved
   })
 }
 
+test('every card is whole, whatever cards came before it', async ({ page }) => {
+  await press('#play')
+  // each kind of card after each other kind, and after itself
+  for (const how of ['won', 'won', 'dead', 'dead', 'starved', 'starved', 'pause', 'pause', 'won', 'starved', 'dead', 'won', 'pause', 'dead', 'pause', 'starved', 'won']) {
+    if (how === 'pause') await press('#pause'); else await finish(page, how)
+    await expect(page.locator('#home'), how).toBeVisible(); await expect(page.locator('#home')).toHaveText('Start screen')
+    await inside(page, '#home', '#card')
+    await expect(page.locator('#card')).not.toContainText(/null|undefined|NaN|\[object/)
+    await page.evaluate(() => lull.begin(lull.makePond(1, 7)))
+  }
+  await finish(page, 'won'); await page.waitForTimeout(500)
+  await press('#home'); await expect(page.locator('#menu')).toBeVisible()
+})
+
 for (const [goal, words] of [['grow', 'Be the largest'], ['size', 'Fill the ring'], ['elder', 'Absorb the sleeper'], ['lanterns', 'Catch 3 stars']]) {
   test(`goal in picture and words: ${goal}`, async ({ page, hasTouch }) => {
     await pondWith(page, goal)
